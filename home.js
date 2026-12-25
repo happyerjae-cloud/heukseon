@@ -18,3 +18,12 @@ const classes={hand:{title:'손으로 빚는 형태',intro:'빠르게 회전하�
 const dialog=document.querySelector('#class-dialog');let opener=null;
 document.querySelectorAll('.class-open').forEach(button=>button.addEventListener('click',()=>{opener=button;const c=classes[button.dataset.class];document.querySelector('#dialog-title').textContent=c.title;document.querySelector('#dialog-intro').textContent=c.intro;const list=document.querySelector('#dialog-steps');list.replaceChildren(...c.steps.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));dialog.showModal();}));
 const closeDialog=()=>dialog.close();document.querySelector('#dialog-close').addEventListener('click',closeDialog);document.querySelector('.dialog-back').addEventListener('click',closeDialog);dialog.addEventListener('close',()=>opener?.focus());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+// The header stays out of the 3D sequence and appears once it has been scrolled past.
+const header=document.querySelector('.site-header'),hero=document.querySelector('.home-hero');
+function syncHeader(){const show=document.querySelector('#story').getBoundingClientRect().top<=header.offsetHeight+30;header.classList.toggle('is-visible',show);if(!show&&!menu.hidden)closeMenu();}
+addEventListener('scroll',syncHeader,{passive:true});addEventListener('resize',syncHeader);syncHeader();
+// Skip jumps straight past the sequence instead of smooth-scrolling through every scene.
+document.querySelector('.hero-skip').addEventListener('click',e=>{e.preventDefault();const next=document.querySelector('#story');next.tabIndex=-1;next.scrollIntoView({behavior:'instant'});next.focus({preventScroll:true});syncHeader();});
+// When the sequence ends the hero shrinks away while the next section slides over it.
+function syncExit(){const past=-hero.getBoundingClientRect().top-(hero.offsetHeight-2*innerHeight);hero.style.setProperty('--exit',Math.min(1,Math.max(0,past/innerHeight)).toFixed(3));}
+addEventListener('scroll',syncExit,{passive:true});addEventListener('resize',syncExit);syncExit();
