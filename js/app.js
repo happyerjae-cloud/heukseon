@@ -1,6 +1,6 @@
-import * as THREE from './vendor/three.module.js';
-import {createKilnStory,chapters} from './kiln-story.js?v=white-2';
-import {GLTFLoader} from './vendor/GLTFLoader.js';
+import * as THREE from '../vendor/three.module.js';
+import {createKilnStory,chapters} from './kiln-story.js?v=studio-9';
+import {GLTFLoader} from '../vendor/GLTFLoader.js';
 
 const $=s=>document.querySelector(s);
 const stage=$('#stage'), status=$('#load-status'), fallback=$('#fallback');
@@ -17,7 +17,9 @@ async function init(){
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=.95;
   renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  // Trial look for the first scene; only the plain PCF filter can soften shadow edges.
+  const studioTrial=isHero&&new URLSearchParams(location.search).get('look')==='studio';
+  renderer.shadowMap.type=studioTrial?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
   const canvas=renderer.domElement;
   canvas.setAttribute('aria-label','비틀린 곡선 3D 화병. 드래그와 방향키로 회전합니다. 빛 이동 모드에서는 조명이 움직입니다.');
   canvas.tabIndex=0;
@@ -61,7 +63,8 @@ async function init(){
   // Broad contact shadow grounds the narrow foot without a visible pedestal.
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const ctx=shadowCanvas.getContext('2d');const gradient=ctx.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(40,40,30,.22)');gradient.addColorStop(.35,'rgba(40,40,30,.12)');gradient.addColorStop(1,'rgba(40,40,30,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
   const shadowTex=new THREE.CanvasTexture(shadowCanvas);const contact=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.8),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=-1.51;scene.add(contact);
-  const narrative=isHero?createKilnStory({scene,group,meshes,material,key,fill,hemi}):null;
+  const narrative=isHero?createKilnStory({scene,group,meshes,material,key,fill,hemi,irregular:studioTrial}):null;
+  const studioLook=studioTrial?(await import('./studio-look.js?v=13')).createStudioLook({renderer,scene,group,material,key,hemi,fill,floor,contact,narrative,hero}):null;
   let storyState={index:0,t:0,growth:1,angle:0,dark:0,fire:0},storyTime=0,storyPaused=false,lastChapter=-1,frameDt=.016;
   let scrollTarget=0,progress=0,hoverX=0,hoverY=0,hoverTargetX=0,hoverTargetY=0;
   const pointer={x:0,y:0,active:false};
@@ -102,7 +105,7 @@ async function init(){
       }
     }else group.rotation.y=yaw+hoverX*.14;
     floor.position.y=-1.515+group.position.y;contact.position.y=floor.position.y+.005;contact.position.x=group.position.x;
-    updateCamera();renderer.render(scene,camera);
+    updateCamera();studioLook?.(storyState,storyTime);renderer.render(scene,camera);
   }
   function loop(now){frame=0;if(!visible||document.hidden)return;const dt=Math.min((now-last)/1000,.05)||0;last=now;frameDt=dt;
     if(auto)yaw+=dt*.18;

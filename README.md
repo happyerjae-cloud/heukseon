@@ -26,14 +26,14 @@ ES 모듈을 사용하므로 파일 더블클릭 대신 로컬 서버로 실행�
 ## 주요 파일
 
 - `index.html`: 메인 페이지
-- `home.js`: 메뉴·제작 탭·클래스 상세창
-- `style.css`: 반응형 스타일
-- `app.js`: Three.js 장면·GLB 로딩·재질·조명·조작
+- `js/home.js`: 메뉴·제작 탭·클래스 상세창
+- `css/style.css`: 반응형 스타일
+- `js/app.js`: Three.js 장면·GLB 로딩·재질·조명·조작
 - `vase-study.html`: 기존 독립 3D 감상 화면
 - `models/heukseon-twisted-vase.glb`: 웹용 모델
 - `models/blender/`: 원본 Blender 파일·생성 스크립트·비교 렌더
 - `assets/home-making.png`, `assets/home-studio.png`: AI로 생성한 가상 제작·공간 사진
-- `geometry.js`, `geometry-v1.js`: 이전 모델 기록. 현재 화면에서는 사용하지 않음.
+- `js/geometry.js`, `js/geometry-v1.js`: 이전 모델 기록. 현재 화면에서는 사용하지 않음.
 - `vendor/`: Three.js 0.180.0과 MIT 라이선스. 런타임 CDN 의존 없음.
 
 Google Fonts의 Noto Serif KR은 선택적으로 불러오며, 접속 불가 시 시스템 명조체를 사용합니다. GLB 형태를 유지하고 웹용 재질을 적용하므로 Blender 조명·절차적 재질과 웹 렌더는 동일하지 않습니다. 실제 제작 가능성이나 유약의 소성 결과를 보장하지 않습니다.
@@ -44,7 +44,7 @@ Google Fonts의 Noto Serif KR은 선택적으로 불러오며, 접속 불가 시
 
 ## 3D 제작 과정 히어로
 
-`kiln-story.js`가 형태 변형, 단계별 조명, 물레, 불꽃과 유약 마스크를 담당합니다.
+`js/kiln-story.js`가 형태 변형, 단계별 조명, 물레, 불꽃과 유약 마스크를 담당합니다.
 
 - 성형: 물레 위의 흙기둥이 늘어나고 휘면서 화병으로 변합니다. 물레는 저절로 돕니다.
 - 참여: 초벌·재벌에서 마우스나 손끝을 움직이면 그 자리에서 불씨가 피어나 주변으로 번집니다. 움직이지 않아도 스크롤로 진행됩니다.
@@ -60,3 +60,7 @@ Google Fonts의 Noto Serif KR은 선택적으로 불러오며, 접속 불가 시
 웹 모델은 `models/heukseon-rounded-vase.glb`입니다. `scripts/round_vase.py`가 기존 GLB 상부를 평활화하고 법선을 계산합니다. 무광도와 미세 범프를 추가했습니다. 원본 GLB·Blender 파일·비교 PNG는 변경하지 않았습니다.
 
 이번 확인: 진흙 시작 화면, 초벌 불꽃의 크기·깊이, 버튼 제거, 재벌 뒤 완성품 유지 구간을 브라우저에서 확인했습니다. JavaScript 문법 검사와 브라우저 오류 로그도 확인했습니다. 실제 터치 기기 검증은 별도입니다.
+
+## 인트로 시험 화면
+
+주소 끝에 `?look=studio`를 붙이면 어두운 단색 배경과 사실적인 도자기 표면(`js/studio-look.js`)으로 인트로를 볼 수 있습니다. 기본 주소의 화면은 바뀌지 않습니다.

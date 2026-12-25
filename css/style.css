@@ -140,3 +140,62 @@ html{scroll-padding-top:100px}
 /* Hero description under the title. */
 .home-hero .hero-copy .intro{font-size:1.125rem;line-height:1.75;max-width:420px}
 @media(max-width:800px){.home-hero .hero-copy .intro{font-size:1rem;line-height:1.65;max-width:none}}
+
+/* Main page below the hero: one type scale and one spacing rhythm.
+   18/16px section lead, 16px sub-heading, 14px body, 12px notes. */
+#story, #classes, #works, #visit, #faq, .site-footer, #class-dialog {
+  word-break: keep-all;
+  letter-spacing: 0;
+}
+#story.section-shell, #classes, #works, #faq { padding-block: 96px; }
+.home .section-top { margin-bottom: 48px; }
+.home .story-heading, .home .section-heading { margin-bottom: 48px; }
+.home :is(#story, #classes, #works, #visit, #faq) h2 { line-height: 1.45; letter-spacing: -.02em; }
+.home :is(#story, #classes, #works, #visit) h3 { line-height: 1.5; letter-spacing: -.02em; }
+
+/* Section lead */
+.home :is(.story-heading p, .section-heading p, .visit-copy > p:not(.note)) {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  max-width: 480px;
+}
+/* Sub-heading */
+.home #process-panel h4, .home .faq-list summary { font-size: 1rem; line-height: 1.6; }
+/* Body */
+.home :is(#process-panel p, .class-card > p, .class-card dl > div, .work-bottom p, .faq-list p, .footer-main p, #class-dialog p, #class-dialog li) {
+  font-size: .875rem;
+  line-height: 1.8;
+}
+/* Notes */
+.home :is(.small-index, .eyebrow, figcaption, .class-card-top > span, .class-disclaimer, .process-note, .visit-copy .note, .visit-image > span, .footer-legal) {
+  font-size: .75rem;
+  line-height: 1.8;
+}
+/* Latin capitals keep a little tracking. */
+.home :is(.eyebrow, .class-card-top > span:first-child, figcaption, .visit-image > span) { letter-spacing: .06em; }
+.home figcaption span + span, .home .process-photo figcaption span { letter-spacing: 0; }
+/* Same gaps between title, text and action in every block. */
+.home .process-content h3 { margin: 16px 0 32px; }
+.home .class-card h3 { margin: 32px 0 16px; }
+.home .class-card dl { margin: 32px 0; }
+.home .work-bottom h3 { margin: 0 0 16px; }
+.home .visit-copy h2 { margin: 24px 0; }
+.home .faq h2 { margin-top: 16px; }
+
+@media (max-width: 800px) {
+  #story.section-shell, #classes, #works, #faq { padding-block: 64px; }
+  .home .section-top, .home .story-heading, .home .section-heading { margin-bottom: 32px; }
+  .home :is(.story-heading p, .section-heading p) { margin-top: 24px; }
+  .home :is(.story-heading p, .section-heading p, .visit-copy > p:not(.note)) { font-size: 1rem; line-height: 1.7; max-width: none; }
+  /* Let the text wrap on its own instead of at the desktop line breaks. */
+  .home :is(.story-heading p, .section-heading p, .visit-copy > p) br { content: ' '; display: none; }
+}
+/* Narrow phones: keep labels in one piece. */
+.home .class-card-top { flex-wrap: wrap; }
+.home :is(.class-tag, .class-card dt, .class-card-top > span, .section-top > span) { white-space: nowrap; }
+/* English labels removed: close up the space they used. */
+.home .process-content h3, .home .faq h2, .home .visit-copy h2 { margin-top: 0; }
+.home .class-card-top { justify-content: flex-start; }
+.home .dialog-header { justify-content: flex-end; }
+
+.home-hero .ambient-hint { z-index: 4; }

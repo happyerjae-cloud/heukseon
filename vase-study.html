@@ -1,23 +1,93 @@
 <!doctype html>
 <html lang="ko">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>흙선 — 비틀린 곡선</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<header><a class="brand" href="./">흙선<span>HEUKSEON</span></a><span class="edition">FORM STUDY — 001</span><a href="#details" class="header-link">작품 이야기 ↗</a></header>
-<main>
-<section class="gallery" aria-label="비틀린 곡선 3D 감상">
-<div class="stage-heading"><span class="eyebrow">A STUDY IN QUIET MOVEMENT</span><span class="number">01 / 03</span></div>
-<div id="stage"><img id="fallback" src="models/blender/heukseon-three-views.png" alt="비틀린 곡선 화병의 정면, 45도, 측면 Blender 모델"><p id="load-status" role="status">화병을 준비하고 있습니다.</p></div>
-<div class="viewer-footer"><span class="gesture">마우스: 상하좌우 드래그 · 터치: 3D 조작 켜기</span><div class="view-tools"><button id="left" aria-label="화병 왼쪽으로 회전">←</button><button id="right" aria-label="화병 오른쪽으로 회전">→</button><button id="up" aria-label="위에서 보기">↑</button><button id="down" aria-label="아래에서 보기">↓</button><button id="interact" aria-pressed="false">3D 조작</button><button id="reset">시점 초기화</button><button id="auto" aria-pressed="false">자동 회전</button></div></div>
-</section>
-<aside id="details">
-<span class="eyebrow">HEUKSEON · CERAMIC OBJECT</span><h1>비틀린<br>곡선<span class="title-dot">.</span></h1><p class="intro">조금씩 방향을 바꾸는 선.<br>바라보는 각도에 따라 새로운 표정이 됩니다.</p>
-<div class="divider"></div><div class="section-label"><h2>같은 형태, 다른 표정</h2><span>GLAZE</span></div>
-<div class="swatches" role="group" aria-label="유약 선택"><button data-glaze="ivory" aria-pressed="true"><i class="ivory"></i><span>백토</span></button><button data-glaze="ink" aria-pressed="false"><i class="ink"></i><span>먹빛</span></button><button data-glaze="blue" aria-pressed="false"><i class="blue"></i><span>청람</span></button></div>
-<p id="glaze-description" aria-live="polite">따뜻한 백색과 은은한 표면이 둥근 곡선을 드러냅니다.</p>
-<dl class="spec"><div><dt>형태</dt><dd>비대칭 타원 · 완만한 비틀림</dd></div><div><dt>표면</dt><dd id="finish">반무광 · 미세한 흙의 결</dd></div><div><dt>제작</dt><dd>Blender에서 제작한 3D 모델</dd></div></dl>
-<details class="tuning"><summary>감상 각도 <span>VIEW CONTROL ＋</span></summary><label for="tilt">아래에서 / 위에서 <output id="tilt-value">12°</output></label><input id="tilt" type="range" min="-85" max="85" value="12"><p class="note">위쪽은 입구와 내부, 아래쪽은 바닥을 확인할 수 있습니다.</p></details>
-<p class="note">실제 소성 결과를 재현한 것이 아닌 디자인 시안입니다.<br>유약 선택 시 형태와 감상 각도는 유지됩니다.</p>
-</aside>
-</main><footer><span>흙으로 그린 형태.</span><span>가상 도자기공방 · 3D PROTOTYPE</span></footer>
-<script type="module" src="app.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>흙선 — 비틀린 곡선</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./">흙선<span>HEUKSEON</span></a
+      ><span class="edition">FORM STUDY — 001</span
+      ><a href="#details" class="header-link">작품 이야기 ↗</a>
+    </header>
+    <main>
+      <section class="gallery" aria-label="비틀린 곡선 3D 감상">
+        <div class="stage-heading">
+          <span class="eyebrow">A STUDY IN QUIET MOVEMENT</span><span class="number">01 / 03</span>
+        </div>
+        <div id="stage">
+          <img
+            id="fallback"
+            src="models/blender/heukseon-three-views.png"
+            alt="비틀린 곡선 화병의 정면, 45도, 측면 Blender 모델"
+          />
+          <p id="load-status" role="status">화병을 준비하고 있습니다.</p>
+        </div>
+        <div class="viewer-footer">
+          <span class="gesture">마우스: 상하좌우 드래그 · 터치: 3D 조작 켜기</span>
+          <div class="view-tools">
+            <button id="left" aria-label="화병 왼쪽으로 회전">←</button
+            ><button id="right" aria-label="화병 오른쪽으로 회전">→</button
+            ><button id="up" aria-label="위에서 보기">↑</button
+            ><button id="down" aria-label="아래에서 보기">↓</button
+            ><button id="interact" aria-pressed="false">3D 조작</button
+            ><button id="reset">시점 초기화</button
+            ><button id="auto" aria-pressed="false">자동 회전</button>
+          </div>
+        </div>
+      </section>
+      <aside id="details">
+        <span class="eyebrow">HEUKSEON · CERAMIC OBJECT</span>
+        <h1>비틀린<br />곡선<span class="title-dot">.</span></h1>
+        <p class="intro">
+          조금씩 방향을 바꾸는 선.<br />바라보는 각도에 따라 새로운 표정이 됩니다.
+        </p>
+        <div class="divider"></div>
+        <div class="section-label">
+          <h2>같은 형태, 다른 표정</h2>
+          <span>GLAZE</span>
+        </div>
+        <div class="swatches" role="group" aria-label="유약 선택">
+          <button data-glaze="ivory" aria-pressed="true">
+            <i class="ivory"></i><span>백토</span></button
+          ><button data-glaze="ink" aria-pressed="false">
+            <i class="ink"></i><span>먹빛</span></button
+          ><button data-glaze="blue" aria-pressed="false">
+            <i class="blue"></i><span>청람</span>
+          </button>
+        </div>
+        <p id="glaze-description" aria-live="polite">
+          따뜻한 백색과 은은한 표면이 둥근 곡선을 드러냅니다.
+        </p>
+        <dl class="spec">
+          <div>
+            <dt>형태</dt>
+            <dd>비대칭 타원 · 완만한 비틀림</dd>
+          </div>
+          <div>
+            <dt>표면</dt>
+            <dd id="finish">반무광 · 미세한 흙의 결</dd>
+          </div>
+          <div>
+            <dt>제작</dt>
+            <dd>Blender에서 제작한 3D 모델</dd>
+          </div>
+        </dl>
+        <details class="tuning">
+          <summary>감상 각도 <span>VIEW CONTROL ＋</span></summary>
+          <label for="tilt">아래에서 / 위에서 <output id="tilt-value">12°</output></label
+          ><input id="tilt" type="range" min="-85" max="85" value="12" />
+          <p class="note">위쪽은 입구와 내부, 아래쪽은 바닥을 확인할 수 있습니다.</p>
+        </details>
+        <p class="note">
+          실제 소성 결과를 재현한 것이 아닌 디자인 시안입니다.<br />유약 선택 시 형태와 감상 각도는
+          유지됩니다.
+        </p>
+      </aside>
+    </main>
+    <footer><span>흙으로 그린 형태.</span><span>가상 도자기공방 · 3D PROTOTYPE</span></footer>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

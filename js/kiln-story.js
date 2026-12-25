@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three.module.js';
+import * as THREE from '../vendor/three.module.js';
 
 export const chapters=[
   {name:'성형',en:'01 — SHAPING',title:'돌고,\n빚어지고.',copy:'물레 위에서 돌던 흙기둥이 서서히\n비틀린 곡선의 화병으로 변합니다.',note:'돌아가며 빚어지는 형태'},
@@ -11,7 +11,7 @@ const clamp=THREE.MathUtils.clamp;
 const smooth=(a,b,v)=>THREE.MathUtils.smoothstep(v,a,b);
 const colors={wet:new THREE.Color('#8f5f34'),dry:new THREE.Color('#b58553'),bisque:new THREE.Color('#bd905f')};
 
-export function createKilnStory({scene,group,meshes,material,key,fill,hemi}){
+export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irregular=false}){
   // One topology throughout: the vase itself starts as a ridged clay column and is pulled into shape.
   const columnHeight=2.3;
   for(const mesh of meshes){
@@ -22,7 +22,10 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi}){
       const radius=Math.hypot(x,z),angle=Math.atan2(z,x),flat=Math.abs(normal.getY(i))>.9&&h<.2;
       // Outward faces form the column skin, inward faces sit just inside it.
       const outward=radius>1e-6?(normal.getX(i)*x+normal.getZ(i)*z)/radius:0;
-      const skin=(.74-.2*h)*(1-.12*smooth(.93,1,h))+.022*Math.sin(h*34);
+      const waves=irregular
+        ?.017*Math.sin(h*23+1.8*Math.sin(h*9+angle)+angle)+.009*Math.sin(h*47-angle*2+2*Math.sin(h*17))+.006*Math.sin(h*13+angle*3)
+        :.022*Math.sin(h*34);
+      const skin=(.74-.2*h)*(1-.12*smooth(.93,1,h))+waves;
       const r=flat?radius:skin*unit*(.95+.05*clamp(outward*2,-1,1))*(1+.035*Math.sin(angle*2+h*7));
       // At the top the inner wall gathers to the centre, closing the column; the mouth opens as it rises.
       const closed=r*(1-smooth(.88,.97,h)*clamp(.5-outward,0,1)*(flat?0:1)),level=Math.min(1,h/.95);
@@ -33,13 +36,16 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi}){
     mesh.updateMorphTargets();blank.dispose();
   }
   let spin=0;
+  const wet={value:0},tooth={value:0},grit={value:1},real={value:0};
+  meshes[0].geometry.computeBoundingBox();grit.value=28/(meshes[0].geometry.boundingBox.max.y-meshes[0].geometry.boundingBox.min.y);
   const coating={value:0},glazeColor={value:new THREE.Color('#efede6')},bodyColor={value:colors.wet.clone()},heat={value:0};
   material.onBeforeCompile=shader=>{
-    shader.uniforms.uCoating=coating;shader.uniforms.uBodyColor=bodyColor;shader.uniforms.uHeat=heat;shader.uniforms.uGlaze=glazeColor;
+    shader.uniforms.uCoating=coating;shader.uniforms.uBodyColor=bodyColor;shader.uniforms.uHeat=heat;shader.uniforms.uGlaze=glazeColor;shader.uniforms.uWet=wet;shader.uniforms.uGrit=grit;shader.uniforms.uTooth=tooth;shader.uniforms.uReal=real;
     // Cylindrical coordinates from the UVs, so the spreading stain has no seam.
-    shader.vertexShader='varying vec3 vClay;\n'+shader.vertexShader;
+    shader.vertexShader='varying vec3 vClay;\nvarying vec3 vSkin;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <morphtarget_vertex>','#include <morphtarget_vertex>\nvSkin = transformed;');
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvClay = vec3(cos(uv.x * 6.28318) * 0.7, uv.y * 2.0, sin(uv.x * 6.28318) * 0.7);');
-    shader.fragmentShader=`uniform float uCoating, uHeat; uniform vec3 uBodyColor, uGlaze; varying vec3 vClay;
+    shader.fragmentShader=`uniform float uCoating, uHeat, uWet, uGrit, uTooth, uReal; uniform vec3 uBodyColor, uGlaze; varying vec3 vClay; varying vec3 vSkin;
       float glazeHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
       float glazeNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
         return mix(mix(mix(glazeHash(i),glazeHash(i+vec3(1,0,0)),f.x),mix(glazeHash(i+vec3(0,1,0)),glazeHash(i+vec3(1,1,0)),f.x),f.y),
@@ -65,17 +71,57 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi}){
       edge = blendEdge(edge, dripShape(p,  0.70, front, 0.09 * grow, 0.038), 0.045);
       edge = blendEdge(edge, dripShape(p,  1.60, front, 0.21 * grow, 0.031), 0.045);
       edge = blendEdge(edge, dripShape(p,  2.45, front, 0.06 * grow, 0.034), 0.045);
-      float soft = fwidth(edge) + 0.0015;
+      if (uReal > 0.5) edge = front - p.y; // one clean sweep from mouth to foot, no runs
+      float soft = fwidth(edge) + mix(0.0015, 0.022, uReal);
       float coated = uCoating <= 0.0 ? 0.0 : uCoating >= 1.0 ? 1.0 : 1.0 - smoothstep(-soft, soft, edge);
       float bead = coated * smoothstep(-0.022, 0.0, edge) * (1.0 - smoothstep(0.88, 1.0, uCoating));
       vec3 grain = diffuseColor.rgb / max(diffuse, vec3(0.01));
-      diffuseColor.rgb = mix(uBodyColor, uGlaze, coated) * mix(grain, vec3(1.0), coated * 0.7) * (1.0 - 0.07 * bead);`);
+      diffuseColor.rgb = mix(uBodyColor, uGlaze, coated) * mix(grain, vec3(1.0), coated * 0.7) * (1.0 - 0.07 * bead);
+      vec3 skin = vSkin * uGrit;
+      float footLine = 0.065 + 0.03 * glazeNoise(skin * 0.45);
+      coated *= mix(1.0, smoothstep(footLine - 0.004, footLine + 0.004, p.y), uReal);
+      float pooled = coated * (1.0 - smoothstep(footLine, footLine + 0.05, p.y));
+      float thin = coated * smoothstep(0.955, 0.995, p.y + 0.02 * (glazeNoise(skin) - 0.5));
+      float speck = smoothstep(0.83, 0.9, glazeNoise(skin * 3.1)) + 0.5 * smoothstep(0.85, 0.92, glazeNoise(skin * 7.0));
+      vec3 surface = mix(uBodyColor * (1.0 + (glazeNoise(skin * 0.2) - 0.5) * 0.45),
+        uGlaze * vec3(0.93, 0.89, 0.81) * (0.93 + 0.14 * glazeNoise(skin * 0.3)), coated);
+      surface = mix(surface, uBodyColor * 1.05, thin * 0.75);
+      surface *= 1.0 - 0.14 * pooled;
+      surface = mix(surface, vec3(0.12, 0.065, 0.035), clamp(speck, 0.0, 1.0) * mix(0.3, 0.65, coated));
+      diffuseColor.rgb = mix(diffuseColor.rgb, surface * mix(grain, vec3(1.0), coated * 0.8), uReal);
+      diffuseColor.rgb *= 1.0 + uTooth * (1.0 - coated) * ((glazeNoise(vSkin * uGrit) - 0.5) * 0.3 + (glazeNoise(vSkin * uGrit * 6.0) - 0.5) * 0.32);`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor = mix(0.91, 0.3, coated);`);
+      roughnessFactor = mix(mix(0.91, 0.36, uWet * (0.55 + 0.45 * glazeNoise(vClay * 6.0))), 0.3, coated);
+      roughnessFactor = mix(roughnessFactor, mix(roughnessFactor * (0.9 + 0.2 * glazeNoise(vSkin * uGrit * 2.0)), 0.2 + 0.18 * glazeNoise(vSkin * uGrit * 0.6), coated), uReal);`);
+    // Hand-made unevenness: the surface is never quite smooth, under glaze or bare.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {
+        vec3 s = vSkin * uGrit;
+        float rise = s.y + 2.2 * (glazeNoise(s * 0.17) - 0.5) + 0.7 * (glazeNoise(s * 0.8) - 0.5);
+        float rings = 2.0 * (glazeNoise(vec3(rise * 1.15, 3.7, 1.9)) - 0.5) + (glazeNoise(vec3(rise * 2.9, 8.2, 4.4)) - 0.5);
+        rings *= smoothstep(0.2, 0.75, glazeNoise(s * 0.33 + 11.0));
+        float relief = glazeNoise(s * 0.28) * 0.022 + rings * 0.0034
+          + mix(glazeNoise(s * 3.0) * 0.0022, glazeNoise(s * 1.7) * 0.004, coated);
+        relief *= uReal;
+        vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+        vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+        float det = dot(sx, r1);
+        normal = normalize(abs(det) * normal - sign(det) * (dFdx(relief) * r1 + dFdy(relief) * r2));
+      }`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
+      #ifdef USE_CLEARCOAT
+        clearcoatNormal = normalize(mix(clearcoatNormal, normal, 0.85 * uReal));
+      #endif`);
+    // A clear wet-looking layer only where there is glaze.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+      #ifdef USE_CLEARCOAT
+        material.clearcoat = mix(material.clearcoat, 0.6 * coated, uReal);
+        material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.07, uReal);
+      #endif`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      totalEmissiveRadiance += vec3(0.32, 0.036, 0.004) * uHeat * (1.0 - 0.8 * coated);`);
+      totalEmissiveRadiance += vec3(0.32, 0.036, 0.004) * uHeat * (1.0 - 0.8 * coated) * (1.0 - 0.65 * uReal);`);
   };
-  material.customProgramCacheKey=()=> 'heukseon-kiln-v4';material.needsUpdate=true;
+  material.customProgramCacheKey=()=> 'heukseon-kiln-v13';material.needsUpdate=true;
   const wheel=new THREE.Group();scene.add(wheel);
   const wheelMat=new THREE.MeshStandardMaterial({color:'#615d54',roughness:.64,metalness:.32,transparent:true});
   const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.08,1.08,.10,80),wheelMat);disc.castShadow=true;disc.receiveShadow=true;wheel.add(disc);
@@ -195,5 +241,5 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi}){
     emberLight.intensity=fire*(7+Math.sin(time*1.2)*1.2)*(.6+.4*base);emberLight.position.set(group.position.x+Math.sin(time*.41)*1.8,.4+Math.sin(time*.32),Math.cos(time*.27)*1.7);
     current={index,t,growth,angle,dark,fire,coating:coating.value,finished,dry,sparks:sparks.filter(p=>p.mesh.visible).length};return current;
   }
-  return {update,sample,getState:()=>({...current}),dispose:()=>{glowMap.dispose();flameBase.dispose();}};
+  return {update,sample,wet,tooth,real,wheel,wheelMat,ringMat,getState:()=>({...current}),dispose:()=>{glowMap.dispose();flameBase.dispose();}};
 }
