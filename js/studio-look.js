@@ -102,7 +102,7 @@ export function createStudioLook({ renderer, scene, group, material, key, hemi, 
   // One disc serves as wheel head and drying stand, so two surfaces never share the same place.
   // The clay-smeared metal is a skin over it that fades away as the wheel stops.
   const disc = new THREE.CylinderGeometry(1, 1, 1, 80);
-  const boardMat = new THREE.MeshStandardMaterial({ roughness: 0.7 });
+  const boardMat = new THREE.MeshStandardMaterial({ roughness: 0.7, transparent: true });
   const board = add(disc, boardMat);
   const skinMat = new THREE.MeshStandardMaterial({ map: wheelMap(), metalness: 0.55, roughness: 0.34, transparent: true,
     depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -136,8 +136,50 @@ export function createStudioLook({ renderer, scene, group, material, key, hemi, 
   const backdrop = '#1b1816';
   const ink = '#f2e9da', muted = '#cbbda9';
 
-  return function update(state) {
+  // Fine clay dust in the workshop air, from the first lump until the kiln is lit. Fewer and smaller than embers.
+  const DUST = 70;
+  const seeds = new Float32Array(DUST * 4);
+  for (let i = 0; i < seeds.length; i++) seeds[i] = random();
+  const dustGeometry = new THREE.BufferGeometry();
+  dustGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST * 3), 3));
+  dustGeometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 4));
+  const dustMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime: { value: 0 }, uAmount: { value: 0 }, uScale: { value: 1 } },
+    vertexShader: `
+      attribute vec4 seed; uniform float uTime, uScale; varying float vAlpha;
+      void main() {
+        float rise = fract(seed.y + uTime * (0.006 + 0.012 * seed.w));
+        vec3 p = vec3((seed.x - 0.5) * 9.0, -1.7 + rise * 5.0, (seed.z - 0.5) * 4.0);
+        p.x += sin(uTime * (0.15 + 0.2 * seed.z) + seed.w * 20.0) * 0.22;
+        p.z += cos(uTime * (0.12 + 0.18 * seed.x) + seed.y * 20.0) * 0.18;
+        vec4 view = viewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * view;
+        gl_PointSize = (0.016 + 0.026 * seed.w * seed.w) * uScale / -view.z;
+        // fade at both ends of the climb so no speck pops in or out
+        vAlpha = (0.25 + 0.45 * seed.z) * smoothstep(0.0, 0.12, rise) * (1.0 - smoothstep(0.85, 1.0, rise));
+      }`,
+    fragmentShader: `
+      uniform float uAmount; varying float vAlpha;
+      void main() {
+        float soft = 1.0 - smoothstep(0.15, 0.5, length(gl_PointCoord - 0.5));
+        gl_FragColor = vec4(0.86, 0.76, 0.62, soft * vAlpha * uAmount);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const dust = new THREE.Points(dustGeometry, dustMat);
+  dust.frustumCulled = false;
+  scene.add(dust);
+  const bufferSize = new THREE.Vector2();
+
+  return function update(state, time = 0) {
     const phase = state.index + state.t;
+    dustMat.uniforms.uAmount.value = 1 - smooth(1.72, 2.05, phase);
+    dustMat.uniforms.uTime.value = time;
+    // half the drawing height over tan(fov / 2) turns a size in the scene into pixels
+    dustMat.uniforms.uScale.value = renderer.getDrawingBufferSize(bufferSize).y * 1.75;
+    dust.visible = phase < 2.05;
     // How much each scene is showing.
     const shaping = 1 - smooth(0.86, 1.18, phase);
     const firstFire = smooth(1.72, 2.2, phase) * (1 - smooth(2.75, 3.2, phase));
@@ -148,7 +190,6 @@ export function createStudioLook({ renderer, scene, group, material, key, hemi, 
     const finished = smooth(4.5, 4.95, phase);
     const lit = glazing + finished;
     const wheelLeft = 1 - smooth(0.75, 1.1, phase);
-    const shrink = smooth(0.8, 1.3, phase);
     narrative.wet.value = 1 - smooth(0.9, 1.4, phase);
     narrative.tooth.value = 1;
     hero.style.setProperty('--story-bg', backdrop);
@@ -166,14 +207,19 @@ export function createStudioLook({ renderer, scene, group, material, key, hemi, 
     const x = group.position.x, y = group.position.y;
     tray.position.set(x, TABLE + y + 0.045, 0);
     lip.position.set(x, TABLE + y + 0.1, 0);
-    // Top stays under the foot of the pot (table + .19) while the disc narrows and deepens.
-    const radius = mixNumber(1.08, 0.83, shrink), height = mixNumber(0.1, 0.19, shrink);
+    // Once shaping is over the disc fades away and the floor rises to meet the foot of the pot (table + .19).
+    const off = smooth(0.85, 1.2, phase);
     for (const part of [board, skin]) {
-      part.scale.set(radius, height, radius);
-      part.position.set(x, TABLE + y + 0.19 - height / 2, 0);
+      part.scale.set(1.08, 0.1, 1.08);
+      part.position.set(x, TABLE + y + 0.14, 0);
     }
-    contactShade.position.set(x, TABLE + y + 0.005, 0);
-    floor.position.y = TABLE + y + 0.012;
+    boardMat.opacity = 1 - off;
+    boardMat.depthWrite = off === 0;
+    board.visible = off < 0.999;
+    board.castShadow = off < 0.5;
+    const ground = TABLE + y + mixNumber(0.012, 0.188, off);
+    contactShade.position.set(x, ground - 0.007, 0);
+    floor.position.y = ground;
     floor.visible = true;
     floor.material.opacity = 0.55;
     contact.material.opacity = 0.7;

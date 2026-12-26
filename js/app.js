@@ -1,15 +1,17 @@
 import * as THREE from '../vendor/three.module.js';
-import {createKilnStory,chapters} from './kiln-story.js?v=process-1';
+import {createKilnStory,chapters} from './kiln-story.js?v=ember-1';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 
 const $=s=>document.querySelector(s);
 const stage=$('#stage'), status=$('#load-status'), fallback=$('#fallback');
 const hero=document.querySelector('.home-hero'), isHero=!!hero;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+// Lifts the loading screen (index.html) once there is something finished to show.
+const reveal=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>dispatchEvent(new Event('heukseon:ready'))));
 let renderer;
 try { renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'}); }
-catch(error){status.textContent='3D를 표시할 수 없어 콘셉트 이미지를 보여드립니다.';console.error(error);}
-if(renderer) init().catch(error=>{status.textContent='모델을 불러오지 못했습니다. 새로고침해 주세요.'; fallback.hidden=false; renderer.domElement.hidden=true; console.error(error);});
+catch(error){status.textContent='3D를 표시할 수 없어 콘셉트 이미지를 보여드립니다.';console.error(error);reveal();}
+if(renderer) init().catch(error=>{status.textContent='모델을 불러오지 못했습니다. 새로고침해 주세요.'; fallback.hidden=false; renderer.domElement.hidden=true; console.error(error); reveal();});
 
 async function init(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
@@ -63,7 +65,7 @@ async function init(){
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const ctx=shadowCanvas.getContext('2d');const gradient=ctx.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(40,40,30,.22)');gradient.addColorStop(.35,'rgba(40,40,30,.12)');gradient.addColorStop(1,'rgba(40,40,30,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
   const shadowTex=new THREE.CanvasTexture(shadowCanvas);const contact=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.8),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=-1.51;scene.add(contact);
   const narrative=isHero?createKilnStory({scene,group,meshes,material,key,fill,hemi,irregular:isHero}):null;
-  const studioLook=isHero?(await import('./studio-look.js?v=13')).createStudioLook({renderer,scene,group,material,key,hemi,fill,floor,contact,narrative,hero}):null;
+  const studioLook=isHero?(await import('./studio-look.js?v=16')).createStudioLook({renderer,scene,group,material,key,hemi,fill,floor,contact,narrative,hero}):null;
   let storyState={index:0,t:0,growth:1,angle:0,dark:0,fire:0},storyTime=0,storyPaused=false,lastChapter=-1,frameDt=.016;
   let scrollTarget=0,progress=0,hoverX=0,hoverY=0,hoverTargetX=0,hoverTargetY=0;
   const pointer={x:0,y:0,active:false};
@@ -165,7 +167,7 @@ async function init(){
   const ro=new ResizeObserver(resize);ro.observe(stage);
   const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)wake();});io.observe(stage);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});reduced.addEventListener('change',()=>{if(reduced.matches){setAuto(false);hoverX=hoverY=hoverTargetX=hoverTargetY=0;onScroll();draw();}else{setAuto(true);onScroll();}});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setAuto(false);fallback.hidden=false;canvas.hidden=true;status.textContent='3D 연결이 중단되었습니다. 페이지를 새로고침해 주세요.';});
-  updateLight();resize();onScroll();fallback.hidden=true;status.textContent='';setAuto(auto);
+  updateLight();resize();onScroll();fallback.hidden=true;status.textContent='';setAuto(auto);reveal();
   window.addEventListener('pagehide',event=>{if(event.persisted)return;cancelAnimationFrame(frame);ro.disconnect();io.disconnect();window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);scene.traverse(o=>{o.geometry?.dispose();if(o.material) o.material.dispose();});narrative?.dispose();bump.dispose();clayColor.dispose();shadowTex.dispose();env.dispose();renderer.dispose();},{once:true});
   // Read-only diagnostics for verifying the generated surface and UI state.
   window.heukseon={getState:()=>({source:'Blender GLB · rounded rim revision',story:narrative?.getState(),progress,lightAzimuth,lightHeight,lightMode,meshCount:meshes.length,vertices:meshes.reduce((sum,o)=>sum+o.geometry.attributes.position.count,0),yaw,auto,tilt,glaze:document.querySelector('[data-glaze][aria-pressed="true"]').dataset.glaze})};

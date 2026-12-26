@@ -205,3 +205,32 @@ html{scroll-padding-top:100px}
 .home-hero #load-status { color: var(--story-muted); }
 
 .home-hero .hero-copy h1, .home-hero .hero-copy .intro { word-break: keep-all; }
+
+/* 조선100년체 © 방일영문화재단. The licence asks for the file to be used as distributed: do not convert or subset it. */
+@font-face {
+  font-family: "Chosun Centennial";
+  src: url("../font/ChosunCentennial_ttf.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.brand, .home-hero .hero-copy h1 { font-family: "Chosun Centennial", "Noto Serif KR", serif; font-weight: 400; }
+.brand span { font-family: Arial, sans-serif; }
+
+/* Short phones: keep the step description clear of the pot */
+@media (max-width: 800px) and (max-height: 760px) {
+  .home-hero .hero-copy { top: 92px; }
+  .home-hero .hero-copy .intro { font-size: 0.875rem; line-height: 1.6; margin-top: 10px; }
+}
+
+/* Headings below the hero use the same face as the logo */
+.home main :is(h2, h3, h4), .home dialog h2 { font-family: "Chosun Centennial", "Noto Serif KR", serif; font-weight: 400; word-break: keep-all; }
+
+/* Four courses, two by two */
+.home .class-card:nth-child(n) { background: #f6f6ef; display: flex; flex-direction: column; }
+.home .class-card .class-tag { display: inline-block; }
+.home .class-card .class-open { margin-top: auto; }
+.home .class-card :is(p, dd) { word-break: keep-all; }
+.home .class-card dd { margin: 0; text-align: right; }
+.home dialog ol.is-timed { list-style: none; padding-left: 0; }
+.home #dialog-works { color: var(--ink); }

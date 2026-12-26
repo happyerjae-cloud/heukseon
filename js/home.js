@@ -14,9 +14,83 @@ const processData=[
 const tabs=[...document.querySelectorAll('[data-step]')], panel=document.querySelector('#process-panel');
 function selectStep(index,focus=false){tabs.forEach((t,i)=>{t.setAttribute('aria-selected',String(i===index));t.tabIndex=i===index?0:-1;});panel.setAttribute('aria-labelledby',tabs[index].id);panel.querySelector('.process-number').textContent='0'+(index+1);panel.querySelector('h4').textContent=processData[index][0];panel.querySelector('p').textContent=processData[index][1];if(focus)tabs[index].focus();}
 tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>selectStep(i));tab.addEventListener('keydown',e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();selectStep(next,true);}});});
-const classes={hand:{title:'손으로 빚는 형태',intro:'빠르게 회전하는 물레 없이, 손의 움직임으로 작은 볼이나 접시를 만드는 수업입니다.',steps:['흙의 촉감과 기본 도구를 익힙니다.','누르거나 쌓는 방법으로 작은 형태를 만듭니다.','가장자리와 표면을 다듬고 이후 건조·소성 과정을 알아봅니다.']},wheel:{title:'물레로 그리는 곡선',intro:'물레의 회전에 손을 맞추며 작은 잔이나 미니 화병을 만드는 과정을 경험합니다.',steps:['물레와 흙을 다루는 기본 자세를 익힙니다.','도움을 받아 중심을 잡고 기물의 벽을 끌어올립니다.','형태를 마무리하고 이후 다듬기·건조·소성 과정을 알아봅니다.']}};
+const classes={
+ "oneday": {
+  "title": "흙과의 첫 만남",
+  "intro": "핸드빌딩으로 머그컵·접시·소스볼을, 물레로 컵·작은 화병·그릇을 만듭니다.",
+  "works": "2시간 진행 순서",
+  "numbered": false,
+  "steps": [
+   "흙과 도구 소개 (10분): 흙의 성질과 도구 사용법",
+   "작품 선택 (10분): 형태와 크기 결정",
+   "성형 (60분): 강사 시범과 실습",
+   "장식 (30분): 문양, 질감, 유약 색상 선택",
+   "기록 및 정리 (10분): 촬영과 수령 안내"
+  ],
+  "goalTitle": "수업 이후",
+  "goal": "건조, 정형, 초벌, 시유, 재벌은 공방에서 이어서 진행합니다. 수령까지 4~6주를 예상하며 작품 상태에 따라 달라집니다."
+ },
+ "basic": {
+  "title": "흙을 익히다",
+  "intro": "흙의 성질을 이해하고 생활 도자기의 기본 형태를 익힙니다.",
+  "works": "대표 작품: 머그컵, 접시, 생활 그릇",
+  "numbered": true,
+  "steps": [
+   "흙의 이해: 반죽, 꼬막밀기, 핀칭",
+   "코일링: 흙가래로 그릇 제작",
+   "판 성형: 접시 제작",
+   "정형과 시유: 정형, 준비된 초벌 기물 시유",
+   "물레 기초: 중심 잡기, 중심 뚫기",
+   "물레 성형: 원통형 컵 제작",
+   "굽 깎기: 굽 정형, 손잡이 접합",
+   "유약과 마무리: 준비된 초벌 작품 시유와 점검"
+  ],
+  "goalTitle": "수료 목표",
+  "goal": "강사의 도움을 받아 기본 생활 도자기를 제작합니다."
+ },
+ "intermediate": {
+  "title": "선을 빚다",
+  "intro": "다양한 성형과 표면 장식으로 자신만의 선과 질감을 발견합니다.",
+  "works": "대표 작품: 화병, 주전자, 테이블웨어 세트",
+  "numbered": true,
+  "steps": [
+   "형태와 비례: 높이, 두께, 균형 조절",
+   "대형 기물: 넓은 접시, 큰 볼",
+   "물레 심화: 목이 좁은 화병",
+   "복합 구조: 뚜껑, 손잡이, 주둥이 접합",
+   "표면 장식: 음각, 양각, 상감",
+   "유약 실험: 테스트 타일 제작, 초벌 기물 시유",
+   "개인 디자인: 디자인과 성형",
+   "작품 마무리: 정형, 준비된 테스트 결과 분석"
+  ],
+  "goalTitle": "수료 목표",
+  "goal": "형태를 계획하고 알맞은 성형·장식 기법을 선택합니다."
+ },
+ "advanced": {
+  "title": "나만의 결을 완성하다",
+  "intro": "정해진 형태를 넘어 자신만의 조형 언어를 탐구합니다.",
+  "works": "대표 작품: 비대칭 화병, 조형 오브제, 실험 유약 작품",
+  "numbered": true,
+  "steps": [
+   "작품 기획: 콘셉트, 레퍼런스",
+   "조형 연구: 스케치, 비례",
+   "소재 실험: 흙, 수축률, 질감",
+   "형태 실험: 비대칭, 비틀림",
+   "샘플 제작: 소형 프로토타입",
+   "유약 연구: 색상, 광택, 질감",
+   "결과 분석: 샘플 검토, 디자인 확정",
+   "본 작품 제작: 개인 작품 성형",
+   "조형 마무리: 구조 보완, 정형, 장식",
+   "소성 준비: 건조, 균열 점검",
+   "시유: 건조·초벌을 마친 작품에 유약 적용",
+   "작품 평가: 결과물 분석, 크리틱, 촬영"
+  ],
+  "goalTitle": "수료 목표",
+  "goal": "개인의 디자인 의도를 담은 작품을 만듭니다. 본 작품의 건조·소성이 늦어지면 최종 평가와 수령은 수업이 끝난 뒤 진행합니다."
+ }
+};
 const dialog=document.querySelector('#class-dialog');let opener=null;
-document.querySelectorAll('.class-open').forEach(button=>button.addEventListener('click',()=>{opener=button;const c=classes[button.dataset.class];document.querySelector('#dialog-title').textContent=c.title;document.querySelector('#dialog-intro').textContent=c.intro;const list=document.querySelector('#dialog-steps');list.replaceChildren(...c.steps.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));dialog.showModal();}));
+document.querySelectorAll('.class-open').forEach(button=>button.addEventListener('click',()=>{opener=button;const c=classes[button.dataset.class];document.querySelector('#dialog-title').textContent=c.title;document.querySelector('#dialog-intro').textContent=c.intro;['works','goal'].forEach(k=>document.querySelector('#dialog-'+k).textContent=c[k]);document.querySelector('#dialog-goal-title').textContent=c.goalTitle;document.querySelector('#dialog-steps').classList.toggle('is-timed',!c.numbered);const list=document.querySelector('#dialog-steps');list.replaceChildren(...c.steps.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));dialog.showModal();dialog.scrollTop=0;}));
 const closeDialog=()=>dialog.close();document.querySelector('#dialog-close').addEventListener('click',closeDialog);document.querySelector('.dialog-back').addEventListener('click',closeDialog);dialog.addEventListener('close',()=>opener?.focus());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 // The header stays out of the 3D sequence and appears once it has been scrolled past.
 const header=document.querySelector('.site-header'),hero=document.querySelector('.home-hero');

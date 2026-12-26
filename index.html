@@ -8,9 +8,71 @@
       name="description"
       content="형태를 감상하고, 표면을 고르고, 흙을 빚는 경험을 만나는 가상의 도자기공방 흙선."
     />
-    <link rel="stylesheet" href="css/style.css?v=process-1" />
+    <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="css/style.css?v=class-1" />
+    <style>
+      /* Loading screen: the name rises in line by line, leaves the same way, then the dark opens onto the intro */
+      #loader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#1b1816;color:#f2e9da}
+      #loader.is-leaving{opacity:0;visibility:hidden;transition:opacity 1s ease .55s,visibility 0s 1.55s}
+      #loader p{margin:0;text-align:center;line-height:1.3}
+      #loader b,#loader span{display:block;opacity:0;translate:0 14px;transition:opacity .8s ease,translate .9s cubic-bezier(.2,.7,.2,1)}
+      #loader b{font-family:"Chosun Centennial","Noto Serif KR",serif;font-weight:400;font-size:3.5rem;letter-spacing:.06em}
+      #loader span{margin-top:6px;font-family:Arial,sans-serif;font-size:.75rem;letter-spacing:.3em;text-indent:.3em;color:#cbbda9}
+      #loader.has-font b,#loader.has-font span{opacity:1;translate:0 0}
+      #loader.has-font span{transition-delay:.35s}
+      #loader.is-leaving b,#loader.is-leaving span{opacity:0;translate:0 -12px;transition:opacity .45s ease,translate .5s ease}
+      #loader.is-leaving b{transition-delay:.15s}
+      #loader.is-leaving span{transition-delay:0s}
+      /* The intro follows, one piece after another */
+      @keyframes intro-in{from{opacity:0;translate:0 18px}}
+      @keyframes intro-fade{from{opacity:0}}
+      .revealed .home-hero :is(#stage,.hero-brand,.hero-step,#story-title,#story-copy,.scroll-cue,.ambient-hint,.hero-skip){animation:intro-in .9s cubic-bezier(.2,.7,.2,1) .65s backwards}
+      .revealed .home-hero #stage{animation-name:intro-fade;animation-duration:1.4s}
+      .revealed .home-hero #story-title{animation-delay:.9s}
+      .revealed .home-hero #story-copy{animation-delay:1.1s}
+      .revealed .home-hero :is(.hero-brand,.hero-step){animation-delay:1.3s}
+      .revealed .home-hero :is(.scroll-cue,.ambient-hint,.hero-skip){animation-name:intro-fade;animation-delay:1.55s}
+      @media (prefers-reduced-motion:reduce){
+        #loader,#loader b,#loader span{transition:none!important;translate:none!important}
+        .revealed .home-hero *{animation:none!important}
+      }
+    </style>
+    <noscript><style>#loader{display:none}</style></noscript>
   </head>
   <body class="home">
+    <div id="loader" role="status" aria-label="흙선 화면을 불러오는 중">
+      <p aria-hidden="true"><b>흙선</b><span>HEUKSEON</span></p>
+    </div>
+    <script>
+      (function () {
+        var loader = document.getElementById('loader');
+        var shownAt = 0, ready = false, left = false;
+        function leave() {
+          if (left) return;
+          left = true;
+          loader.classList.add('is-leaving');
+          // at once, while the screen is still covered: the intro is held back (animation delays) and never shows early
+          document.documentElement.classList.add('revealed');
+        }
+        // leave only after the name has been on screen long enough to be read
+        function tryLeave() {
+          if (ready && shownAt) setTimeout(leave, Math.max(0, shownAt + 1600 - performance.now()));
+        }
+        function showLogo() {
+          if (shownAt) return;
+          shownAt = performance.now();
+          loader.classList.add('has-font');
+          tryLeave();
+        }
+        // show the name once its typeface is ready, so it does not change shape in front of the visitor
+        if (document.fonts) window.addEventListener('DOMContentLoaded', function () {
+          document.fonts.load('56px "Chosun Centennial"').then(showLogo, showLogo);
+        });
+        setTimeout(showLogo, 1500);
+        window.addEventListener('heukseon:ready', function () { ready = true; tryLeave(); });
+        setTimeout(leave, 10000); // never trap the visitor if something fails to load
+      })();
+    </script>
     <a class="skip-link" href="#main">본문으로 건너뛰기</a>
     <header class="site-header">
       <a class="brand" href="./" aria-label="흙선 홈">흙선<span>HEUKSEON</span></a>
@@ -189,58 +251,134 @@
       </section>
       <section id="classes" class="classes section-shell">
         <div class="section-heading">
-          <h2>당신의 손으로 만드는<br />첫 기물.</h2>
-          <p>보는 즐거움에서 만드는 즐거움으로. <br />내 손에 맞는 방법부터 골라보세요.</p>
+          <h2>흙에서 시작되는<br />나만의 형태.</h2>
+          <p>하루의 경험부터 12주 심화 과정까지. <br />지금의 나에게 맞는 수업을 골라보세요.</p>
         </div>
         <div class="class-grid">
           <article class="class-card">
             <div class="class-card-top">
-              <span class="class-tag">형태를 자유롭게</span>
+              <span class="class-tag">원데이</span>
             </div>
-            <h3>손으로 빚는 형태</h3>
-            <p>흙을 누르고 쌓으며<br />천천히 나만의 모양을 찾아갑니다.</p>
+            <h3>흙과의 첫 만남</h3>
+            <p>손끝에서 시작되는 작은 창작.<br />나만의 생활 도자기를 만들어 보세요.</p>
             <dl>
               <div>
-                <dt>만드는 방법</dt>
-                <dd>손성형</dd>
+                <dt>기간</dt>
+                <dd>1회</dd>
               </div>
               <div>
-                <dt>결과물 예시</dt>
-                <dd>작은 볼 · 접시</dd>
+                <dt>회당 시간</dt>
+                <dd>2시간</dd>
               </div>
               <div>
-                <dt>이런 분께</dt>
-                <dd>손으로 모양을 바꾸는 과정이 궁금한 분</dd>
+                <dt>정원</dt>
+                <dd>6명</dd>
+              </div>
+              <div>
+                <dt>대상</dt>
+                <dd>누구나</dd>
+              </div>
+              <div>
+                <dt>수강료</dt>
+                <dd>65,000원</dd>
               </div>
             </dl>
-            <button class="class-open" data-class="hand">수업 자세히 보기 <span>↗</span></button>
+            <button class="class-open" data-class="oneday">수업 순서 보기 <span>↗</span></button>
           </article>
           <article class="class-card">
             <div class="class-card-top">
-              <span class="class-tag">회전에서 곡선으로</span>
+              <span class="class-tag">초급</span>
             </div>
-            <h3>물레로 그리는 곡선</h3>
-            <p>돌아가는 흙에 손을 맞추고<br />작은 잔의 벽을 끌어올립니다.</p>
+            <h3>흙을 익히다</h3>
+            <p>흙의 성질을 이해하고<br />생활 도자기의 기본 형태를 익힙니다.</p>
             <dl>
               <div>
-                <dt>만드는 방법</dt>
-                <dd>물레 성형</dd>
+                <dt>기간</dt>
+                <dd>8주 · 8회</dd>
               </div>
               <div>
-                <dt>결과물 예시</dt>
-                <dd>작은 잔 · 미니 화병</dd>
+                <dt>회당 시간</dt>
+                <dd>2시간</dd>
               </div>
               <div>
-                <dt>이런 분께</dt>
-                <dd>물레의 움직임을 직접 느껴보고 싶은 분</dd>
+                <dt>정원</dt>
+                <dd>4명</dd>
+              </div>
+              <div>
+                <dt>대상</dt>
+                <dd>입문자</dd>
+              </div>
+              <div>
+                <dt>수강료</dt>
+                <dd>480,000원</dd>
               </div>
             </dl>
-            <button class="class-open" data-class="wheel">수업 자세히 보기 <span>↗</span></button>
+            <button class="class-open" data-class="basic">커리큘럼 보기 <span>↗</span></button>
+          </article>
+          <article class="class-card">
+            <div class="class-card-top">
+              <span class="class-tag">중급</span>
+            </div>
+            <h3>선을 빚다</h3>
+            <p>다양한 성형과 표면 장식으로<br />자신만의 선과 질감을 발견합니다.</p>
+            <dl>
+              <div>
+                <dt>기간</dt>
+                <dd>8주 · 8회</dd>
+              </div>
+              <div>
+                <dt>회당 시간</dt>
+                <dd>2시간 30분</dd>
+              </div>
+              <div>
+                <dt>정원</dt>
+                <dd>4명</dd>
+              </div>
+              <div>
+                <dt>대상</dt>
+                <dd>기초 경험자</dd>
+              </div>
+              <div>
+                <dt>수강료</dt>
+                <dd>560,000원</dd>
+              </div>
+            </dl>
+            <button class="class-open" data-class="intermediate">커리큘럼 보기 <span>↗</span></button>
+          </article>
+          <article class="class-card">
+            <div class="class-card-top">
+              <span class="class-tag">심화</span>
+            </div>
+            <h3>나만의 결을 완성하다</h3>
+            <p>정해진 형태를 넘어<br />자신만의 조형 언어를 탐구합니다.</p>
+            <dl>
+              <div>
+                <dt>기간</dt>
+                <dd>12주 · 12회</dd>
+              </div>
+              <div>
+                <dt>회당 시간</dt>
+                <dd>3시간</dd>
+              </div>
+              <div>
+                <dt>정원</dt>
+                <dd>3명</dd>
+              </div>
+              <div>
+                <dt>대상</dt>
+                <dd>중급 이수 또는 동등 경험</dd>
+              </div>
+              <div>
+                <dt>수강료</dt>
+                <dd>960,000원</dd>
+              </div>
+            </dl>
+            <button class="class-open" data-class="advanced">커리큘럼 보기 <span>↗</span></button>
           </article>
         </div>
         <p class="class-disclaimer">
-          클래스는 가상 브랜드의 기획 예시입니다. 대표 3D 작품과 초보자 수업 결과물은 다르며, 현재
-          실제 예약은 받지 않습니다.
+          가격·정원·일정은 포트폴리오용 가상 설정이며, 재료비와 소성비 포함 여부는 아직 정하지
+          않았습니다. 실제 예약은 받지 않습니다.
         </p>
       </section>
       <section id="works" class="works section-shell">
@@ -293,25 +431,28 @@
         </div>
         <div class="faq-list">
           <details>
-            <summary>도자기를 처음 만들어도 괜찮나요?<span>＋</span></summary>
-            <p>
-              두 클래스 모두 초보자가 제작 과정을 경험하는 방향으로 기획했습니다. 작품 갤러리의 조형
-              화병과 수업에서 만드는 작은 기물은 구분해서 안내합니다.
-            </p>
+            <summary>처음인데 가능한가요?<span>＋</span></summary>
+            <p>원데이 클래스와 초급 과정은 경험이 없어도 참여할 수 있습니다. 중급은 기초 경험이, 심화는 중급 이수 또는 그에 준하는 경험이 필요합니다.</p>
+          </details>
+          <details>
+            <summary>준비물이 있나요?<span>＋</span></summary>
+            <p>기본 도구는 공방에서 제공하는 것으로 기획했습니다. 흙이 묻어도 괜찮은 편한 복장을 권합니다.</p>
           </details>
           <details>
             <summary>만든 날 바로 가져갈 수 있나요?<span>＋</span></summary>
-            <p>
-              성형 후 건조와 소성 과정이 필요합니다. 수령 기간과 방식은 클래스 운영 설정을 확정한 뒤
-              안내할 예정입니다.
-            </p>
+            <p>건조와 소성이 필요해 당일 수령은 어렵습니다. 원데이 작품은 4~6주 뒤 수령을 예상하며, 작품 상태에 따라 달라집니다.</p>
+          </details>
+          <details>
+            <summary>작품 색이 예상과 다를 수 있나요?<span>＋</span></summary>
+            <p>흙과 유약, 소성 조건에 따라 색과 질감이 달라질 수 있습니다.</p>
+          </details>
+          <details>
+            <summary>재료비와 소성비는 포함인가요?<span>＋</span></summary>
+            <p>세부 비용 정책은 아직 확정하지 않았습니다.</p>
           </details>
           <details>
             <summary>지금 예약할 수 있나요?<span>＋</span></summary>
-            <p>
-              흙선은 포트폴리오용 가상 브랜드입니다. 현재 페이지는 클래스 소개 시안이며, 실제
-              예약이나 결제는 진행되지 않습니다.
-            </p>
+            <p>흙선은 포트폴리오용 가상 브랜드입니다. 실제 예약이나 결제는 진행되지 않습니다.</p>
           </details>
         </div>
       </section>
@@ -335,17 +476,15 @@
       </div>
       <h2 id="dialog-title"></h2>
       <p id="dialog-intro"></p>
+      <p id="dialog-works"></p>
       <ol id="dialog-steps"></ol>
       <div class="dialog-info">
-        <strong>클래스 운영 안내</strong>
-        <p>
-          수업 시간·비용·정원·수령 일정은 아직 확정되지 않았습니다. 이 화면은 수업 내용을 비교하는
-          포트폴리오용 시안입니다.
-        </p>
+        <strong id="dialog-goal-title"></strong>
+        <p id="dialog-goal"></p>
       </div>
       <button class="dialog-back">다른 수업도 살펴보기 ↗</button>
     </dialog>
-    <script type="module" src="js/app.js?v=process-1"></script>
-    <script src="js/home.js?v=white-1" defer></script>
+    <script type="module" src="js/app.js?v=ember-1"></script>
+    <script src="js/home.js?v=class-1" defer></script>
   </body>
 </html>

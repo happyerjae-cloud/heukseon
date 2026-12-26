@@ -28,7 +28,7 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
       const skin=(.74-.2*h)*(1-.12*smooth(.93,1,h))+waves;
       const r=flat?radius:skin*unit*(.95+.05*clamp(outward*2,-1,1))*(1+.035*Math.sin(angle*2+h*7));
       // At the top the inner wall gathers to the centre, closing the column; the mouth opens as it rises.
-      const closed=r*(1-smooth(.88,.97,h)*clamp(.5-outward,0,1)*(flat?0:1)),level=Math.min(1,h/.95);
+      const closed=r*(1-smooth(.86,.945,h)*clamp(.5-outward,0,1)*(flat?0:1)),level=Math.min(1,h/.95);
       positions[i*3]=Math.cos(angle)*closed;positions[i*3+1]=box.min.y+level*height*columnHeight/3.1;positions[i*3+2]=Math.sin(angle)*closed;
     }
     const blank=g.clone();blank.setAttribute('position',new THREE.BufferAttribute(positions,3));blank.computeVertexNormals();
@@ -155,6 +155,14 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
     scene.add(mesh);flames.push({mesh,seed,x:(random()-.5)*6,z:near?2+random()*1.4:far?-2-random()*1.2:(random()-.5)*3,
       speed:.14+random()*.22,size:near?.2+random()*.2:.06+random()*.13,phase:random(),lit:0,near});
   }
+  // The second firing burns hotter: a further crowd of small embers that only appears there.
+  const extraCount=innerWidth<800?100:200;
+  for(let i=0;i<extraCount;i++){
+    const mat=flameBase.clone(),mesh=new THREE.Mesh(flameGeometry,mat),seed=random()*20;
+    const far=i%3===0;mat.uniforms.uSeed.value=seed;mat.uniforms.uSoft.value=far?.6:.12;
+    mesh.visible=false;scene.add(mesh);flames.push({mesh,seed,x:(random()-.5)*7,z:far?-2-random()*1.4:(random()-.5)*3,
+      speed:.18+random()*.3,size:.05+random()*.11,phase:random(),lit:0,near:false,extra:true});
+  }
   // Embers born at the pointer; the surrounding field catches from there.
   const sparks=[];let nextSpark=0,lastPointer=null;
   for(let i=0;i<140;i++){const mesh=new THREE.Mesh(flameGeometry,flameBase.clone());mesh.visible=false;mesh.material.uniforms.uSeed.value=random()*20;mesh.material.uniforms.uSoft.value=i%6?.12:.7;scene.add(mesh);sparks.push({mesh,age:1,life:1,size:0,velocity:new THREE.Vector3()});}
@@ -222,10 +230,11 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
       projected.set(x,y,z).project(camera);
       if(fire<.01)f.lit=0;
       else if(pointer.active&&!reduced&&Math.hypot((projected.x-pointer.x)*camera.aspect,projected.y-pointer.y)<.45)f.lit=1;
-      f.mesh.visible=fire>.003;
+      const heatOf=f.extra?glazeFire:fire;
+      f.mesh.visible=heatOf>.003;
       f.mesh.position.set(x,y,z);f.mesh.quaternion.copy(camera.quaternion);
       f.mesh.scale.setScalar(f.size*(.9+.1*Math.sin(time*1.3+f.seed)));
-      f.mesh.material.uniforms.uTime.value=time;f.mesh.material.uniforms.uOpacity.value=fire*Math.sin(life*Math.PI)*(f.near?.55:.95)*Math.max(base,f.lit);
+      f.mesh.material.uniforms.uTime.value=time;f.mesh.material.uniforms.uOpacity.value=heatOf*Math.sin(life*Math.PI)*(f.near?.55:.95)*Math.max(base,f.lit,glazeFire*.8);
     }
     if(pointer.active&&!reduced&&fire>.25){
       const moved=lastPointer?Math.hypot(pointer.x-lastPointer.x,pointer.y-lastPointer.y):.05;
