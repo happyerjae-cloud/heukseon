@@ -9,15 +9,16 @@
       content="형태를 감상하고, 표면을 고르고, 흙을 빚는 경험을 만나는 가상의 도자기공방 흙선."
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="css/style.css?v=class-1" />
+    <link rel="stylesheet" href="css/style.css?v=split-2" />
     <style>
       /* Loading screen: the name rises in line by line, leaves the same way, then the dark opens onto the intro */
+      html{font-size:0.625em}
       #loader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#1b1816;color:#f2e9da}
       #loader.is-leaving{opacity:0;visibility:hidden;transition:opacity 1s ease .55s,visibility 0s 1.55s}
       #loader p{margin:0;text-align:center;line-height:1.3}
       #loader b,#loader span{display:block;opacity:0;translate:0 14px;transition:opacity .8s ease,translate .9s cubic-bezier(.2,.7,.2,1)}
-      #loader b{font-family:"Chosun Centennial","Noto Serif KR",serif;font-weight:400;font-size:3.5rem;letter-spacing:.06em}
-      #loader span{margin-top:6px;font-family:Arial,sans-serif;font-size:.75rem;letter-spacing:.3em;text-indent:.3em;color:#cbbda9}
+      #loader b{font-family:"Chosun Centennial","Noto Serif KR",serif;font-weight:400;font-size:5.6rem;letter-spacing:.06em}
+      #loader span{margin-top:6px;font-family:Arial,sans-serif;font-size:1.4rem;letter-spacing:.3em;text-indent:.3em;color:#cbbda9}
       #loader.has-font b,#loader.has-font span{opacity:1;translate:0 0}
       #loader.has-font span{transition-delay:.35s}
       #loader.is-leaving b,#loader.is-leaving span{opacity:0;translate:0 -12px;transition:opacity .45s ease,translate .5s ease}
@@ -250,136 +251,24 @@
         </div>
       </section>
       <section id="classes" class="classes section-shell">
-        <div class="section-heading">
-          <h2>흙에서 시작되는<br />나만의 형태.</h2>
-          <p>하루의 경험부터 12주 심화 과정까지. <br />지금의 나에게 맞는 수업을 골라보세요.</p>
+        <div class="class-wrap">
+          <div class="class-head">
+            <h2>흙에서 시작되는 <br />나만의 형태.</h2>
+            <p>
+              가벼운 체험부터 깊이 있는 창작까지. <br />나에게 맞는 흙과의 시간을 만나보세요.
+            </p>
+          </div>
+          <div class="class-split">
+            <div class="class-visual-column">
+              <div class="class-visual"></div>
+            </div>
+            <div class="class-list"></div>
+          </div>
+          <p class="class-disclaimer">
+            가격·정원·일정은 포트폴리오용 가상 설정이며, 재료비와 소성비 포함 여부는 아직 정하지
+            않았습니다. 실제 예약은 받지 않습니다.
+          </p>
         </div>
-        <div class="class-grid">
-          <article class="class-card">
-            <div class="class-card-top">
-              <span class="class-tag">원데이</span>
-            </div>
-            <h3>흙과의 첫 만남</h3>
-            <p>손끝에서 시작되는 작은 창작.<br />나만의 생활 도자기를 만들어 보세요.</p>
-            <dl>
-              <div>
-                <dt>기간</dt>
-                <dd>1회</dd>
-              </div>
-              <div>
-                <dt>회당 시간</dt>
-                <dd>2시간</dd>
-              </div>
-              <div>
-                <dt>정원</dt>
-                <dd>6명</dd>
-              </div>
-              <div>
-                <dt>대상</dt>
-                <dd>누구나</dd>
-              </div>
-              <div>
-                <dt>수강료</dt>
-                <dd>65,000원</dd>
-              </div>
-            </dl>
-            <button class="class-open" data-class="oneday">수업 순서 보기 <span>↗</span></button>
-          </article>
-          <article class="class-card">
-            <div class="class-card-top">
-              <span class="class-tag">초급</span>
-            </div>
-            <h3>흙을 익히다</h3>
-            <p>흙의 성질을 이해하고<br />생활 도자기의 기본 형태를 익힙니다.</p>
-            <dl>
-              <div>
-                <dt>기간</dt>
-                <dd>8주 · 8회</dd>
-              </div>
-              <div>
-                <dt>회당 시간</dt>
-                <dd>2시간</dd>
-              </div>
-              <div>
-                <dt>정원</dt>
-                <dd>4명</dd>
-              </div>
-              <div>
-                <dt>대상</dt>
-                <dd>입문자</dd>
-              </div>
-              <div>
-                <dt>수강료</dt>
-                <dd>480,000원</dd>
-              </div>
-            </dl>
-            <button class="class-open" data-class="basic">커리큘럼 보기 <span>↗</span></button>
-          </article>
-          <article class="class-card">
-            <div class="class-card-top">
-              <span class="class-tag">중급</span>
-            </div>
-            <h3>선을 빚다</h3>
-            <p>다양한 성형과 표면 장식으로<br />자신만의 선과 질감을 발견합니다.</p>
-            <dl>
-              <div>
-                <dt>기간</dt>
-                <dd>8주 · 8회</dd>
-              </div>
-              <div>
-                <dt>회당 시간</dt>
-                <dd>2시간 30분</dd>
-              </div>
-              <div>
-                <dt>정원</dt>
-                <dd>4명</dd>
-              </div>
-              <div>
-                <dt>대상</dt>
-                <dd>기초 경험자</dd>
-              </div>
-              <div>
-                <dt>수강료</dt>
-                <dd>560,000원</dd>
-              </div>
-            </dl>
-            <button class="class-open" data-class="intermediate">커리큘럼 보기 <span>↗</span></button>
-          </article>
-          <article class="class-card">
-            <div class="class-card-top">
-              <span class="class-tag">심화</span>
-            </div>
-            <h3>나만의 결을 완성하다</h3>
-            <p>정해진 형태를 넘어<br />자신만의 조형 언어를 탐구합니다.</p>
-            <dl>
-              <div>
-                <dt>기간</dt>
-                <dd>12주 · 12회</dd>
-              </div>
-              <div>
-                <dt>회당 시간</dt>
-                <dd>3시간</dd>
-              </div>
-              <div>
-                <dt>정원</dt>
-                <dd>3명</dd>
-              </div>
-              <div>
-                <dt>대상</dt>
-                <dd>중급 이수 또는 동등 경험</dd>
-              </div>
-              <div>
-                <dt>수강료</dt>
-                <dd>960,000원</dd>
-              </div>
-            </dl>
-            <button class="class-open" data-class="advanced">커리큘럼 보기 <span>↗</span></button>
-          </article>
-        </div>
-        <p class="class-disclaimer">
-          가격·정원·일정은 포트폴리오용 가상 설정이며, 재료비와 소성비 포함 여부는 아직 정하지
-          않았습니다. 실제 예약은 받지 않습니다.
-        </p>
       </section>
       <section id="works" class="works section-shell">
         <div class="section-heading">
@@ -471,20 +360,31 @@
         <span>© HEUKSEON · CONCEPT PROJECT</span>
       </div>
     </footer>
-    <dialog id="class-dialog" aria-labelledby="dialog-title">
-      <div class="dialog-header"><button id="dialog-close" aria-label="수업 안내 닫기">닫기 ×</button>
+    <dialog id="detail-dialog" aria-labelledby="detail-title">
+      <div class="dialog-header"><button type="button" aria-label="커리큘럼 창 닫기">닫기 ×</button></div>
+      <div class="detail-body"></div>
+    </dialog>
+    <dialog id="booking-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-header"><button type="button" id="dialog-close" aria-label="예약 창 닫기">닫기 ×</button>
       </div>
-      <h2 id="dialog-title"></h2>
-      <p id="dialog-intro"></p>
-      <p id="dialog-works"></p>
-      <ol id="dialog-steps"></ol>
-      <div class="dialog-info">
-        <strong id="dialog-goal-title"></strong>
-        <p id="dialog-goal"></p>
-      </div>
-      <button class="dialog-back">다른 수업도 살펴보기 ↗</button>
+      <h2 id="dialog-title">수업 예약</h2>
+      <p>포트폴리오용 데모입니다. 이름이나 연락처는 받지 않으며, 입력한 내용은 저장하거나 보내지 않습니다.</p>
+      <form>
+        <label>과정<select name="course"></select></label>
+        <p id="booking-summary"></p>
+        <label
+          >희망 요일<select name="day">
+            <option>평일 저녁</option>
+            <option>토요일 오전</option>
+            <option>토요일 오후</option>
+          </select></label
+        >
+        <button type="submit" class="course-book">선택 확인</button>
+      </form>
+      <p id="booking-result" role="status"></p>
     </dialog>
     <script type="module" src="js/app.js?v=ember-1"></script>
-    <script src="js/home.js?v=class-1" defer></script>
+    <script src="js/home.js?v=tabs-1" defer></script>
+    <script type="module" src="js/classes.js?v=split"></script>
   </body>
 </html>
