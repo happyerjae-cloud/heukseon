@@ -116,7 +116,7 @@ const courses = [
   {
     id: 'kids',
     group: 'experience',
-    level: '영유아',
+    level: '어린이',
     name: '작은 손의 흙놀이',
     intro: '흙을 만지고 빚으며 내 그릇을 만드는 시간. 4~5세는 보호자와 함께합니다.',
     period: '1회',
