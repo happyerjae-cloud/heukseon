@@ -45,7 +45,7 @@ html{scroll-behavior:smooth;scroll-padding-top:28px}.skip-link{position:fixed;le
 @media(prefers-reduced-motion:reduce){.home-hero{height:100svh;min-height:700px}.hero-copy{opacity:1;transform:none}.scroll-cue i{display:none}}
 
 /* Five chapters, one continuous clay object. */
-.home-hero{height:800svh;--story-bg:#e7e4db;--story-ink:#30352e;--story-muted:#69705e}
+.home-hero{height:800svh;--story-bg:#1b1816;--story-ink:#f2e9da;--story-muted:#cbbda9}
 .home-hero .gallery{background:var(--story-bg)}
 .home-hero[data-tone=dark]{--story-ink:#ece4d5;--story-muted:#aaa99f}
 .hero-copy{opacity:1;transform:none;width:39%;top:25%;color:var(--story-ink)}
@@ -199,3 +199,9 @@ html{scroll-padding-top:100px}
 .home .dialog-header { justify-content: flex-end; }
 
 .home-hero .ambient-hint { z-index: 4; }
+
+/* Stand-in image (before the 3D scene loads, or without WebGL): dimmed so the light text stays readable */
+.home-hero #fallback { filter: brightness(0.32) saturate(0.8); }
+.home-hero #load-status { color: var(--story-muted); }
+
+.home-hero .hero-copy h1, .home-hero .hero-copy .intro { word-break: keep-all; }

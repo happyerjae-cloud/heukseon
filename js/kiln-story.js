@@ -1,11 +1,11 @@
 import * as THREE from '../vendor/three.module.js';
 
 export const chapters=[
-  {name:'성형',en:'01 — SHAPING',title:'돌고,\n빚어지고.',copy:'물레 위에서 돌던 흙기둥이 서서히\n비틀린 곡선의 화병으로 변합니다.',note:'돌아가며 빚어지는 형태'},
-  {name:'건조',en:'02 — DRYING',title:'빛이 머무는\n기다림.',copy:'형태를 지키며 천천히 마르는 시간.\n작은 빛이 앞면에서 입구, 뒷면으로 흐릅니다.',note:'앞면 → 입구 → 뒷면'},
-  {name:'초벌구이',en:'03 — BISQUE FIRING',title:'첫 번째\n불을 지나.',copy:'붉은 불씨가 주황빛으로 번집니다.\n한 바퀴 회전하며 첫 소성의 시간을 보여줍니다.',note:'불씨가 감싸는 첫 소성'},
-  {name:'시유',en:'04 — GLAZING',title:'흙 위에\n색을 입히다.',copy:'초벌한 표면 위로 흰 유약이 흘러내립니다.\n황토빛 흙에 맑은 백색이 자리 잡습니다.',note:'입구에서 굽으로 흐르는 유약'},
-  {name:'재벌구이',en:'05 — GLAZE FIRING',title:'다시 불로,\n일상의 기물로.',copy:'두 번째 불을 지나 충분히 식으면,\n흙과 유약이 하나의 표면으로 남습니다.',note:'가마의 온기 → 냉각 → 완성'}
+  {name:'성형',en:'01 — SHAPING',title:'흙을 치대어\n형태를 빚다.',copy:'흙 속 공기를 빼고 물레 가운데에 올린 뒤,\n손으로 천천히 끌어올려 모양을 잡습니다.',note:'흙 치대기 → 중심 잡기 → 끌어올리기'},
+  {name:'건조',en:'02 — DRYING',title:'그늘에서\n천천히 말리다.',copy:'갈라지지 않도록 며칠에 걸쳐 말립니다.\n반쯤 말랐을 때 바닥의 굽을 깎아 다듬습니다.',note:'굽 깎기 → 완전 건조'},
+  {name:'초벌구이',en:'03 — BISQUE FIRING',title:'첫 번째 불,\n초벌구이.',copy:'800~900℃에서 구워 단단하게 만듭니다.\n표면의 작은 틈이 남아 유약을 잘 머금습니다.',note:'약 800~900℃'},
+  {name:'시유',en:'04 — GLAZING',title:'유약을\n고르게 입히다.',copy:'유약에 담그거나 부어 표면을 감쌉니다.\n가마에 붙지 않도록 굽의 유약은 닦아냅니다.',note:'담그기 → 굽 닦기'},
+  {name:'재벌구이',en:'05 — GLAZE FIRING',title:'두 번째 불,\n재벌구이.',copy:'1,200℃가 넘는 불에서 유약이 녹아 유리막이 됩니다.\n가마 안에서 천천히 식히면 완성입니다.',note:'약 1,230~1,280℃'}
 ];
 const clamp=THREE.MathUtils.clamp;
 const smooth=(a,b,v)=>THREE.MathUtils.smoothstep(v,a,b);
