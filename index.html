@@ -9,7 +9,7 @@
       content="형태를 감상하고, 표면을 고르고, 흙을 빚는 경험을 만나는 가상의 도자기공방 흙선."
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="css/style.css?v=split-2" />
+    <link rel="stylesheet" href="css/style.css?v=stages-5" />
     <style>
       /* Loading screen: the name rises in line by line, leaves the same way, then the dark opens onto the intro */
       html{font-size:0.625em}
@@ -27,12 +27,12 @@
       /* The intro follows, one piece after another */
       @keyframes intro-in{from{opacity:0;translate:0 18px}}
       @keyframes intro-fade{from{opacity:0}}
-      .revealed .home-hero :is(#stage,.hero-brand,.hero-step,#story-title,#story-copy,.scroll-cue,.ambient-hint,.hero-skip){animation:intro-in .9s cubic-bezier(.2,.7,.2,1) .65s backwards}
+      .revealed .home-hero :is(#stage,.hero-brand,.hero-steps,#story-title,#story-copy,.scroll-cue,.hero-skip){animation:intro-in .9s cubic-bezier(.2,.7,.2,1) .65s backwards}
       .revealed .home-hero #stage{animation-name:intro-fade;animation-duration:1.4s}
       .revealed .home-hero #story-title{animation-delay:.9s}
       .revealed .home-hero #story-copy{animation-delay:1.1s}
-      .revealed .home-hero :is(.hero-brand,.hero-step){animation-delay:1.3s}
-      .revealed .home-hero :is(.scroll-cue,.ambient-hint,.hero-skip){animation-name:intro-fade;animation-delay:1.55s}
+      .revealed .home-hero :is(.hero-brand,.hero-steps){animation-delay:1.3s}
+      .revealed .home-hero :is(.scroll-cue,.hero-skip){animation-name:intro-fade;animation-delay:1.55s}
       @media (prefers-reduced-motion:reduce){
         #loader,#loader b,#loader span{transition:none!important;translate:none!important}
         .revealed .home-hero *{animation:none!important}
@@ -108,7 +108,6 @@
               />
               <p id="load-status" role="status">화병을 준비하고 있습니다.</p>
             </div>
-            <div class="ambient-hint">불 앞에서 마우스나 손끝을 움직여 보세요</div>
           </section>
           <aside id="details">
             <div class="hero-copy">
@@ -116,6 +115,7 @@
 형태를 빚다.</h1>
               <p class="intro" id="story-copy">흙 속 공기를 빼고 물레 가운데에 올린 뒤,
 손으로 천천히 끌어올려 모양을 잡습니다.</p>
+              <a class="hero-cta" href="#classes" hidden>클래스 보기 <span aria-hidden="true">↓</span></a>
             </div>
             <div class="glaze-panel">
               <div class="section-label">
@@ -161,8 +161,14 @@
             </div>
           </aside>
           <a class="brand hero-brand" href="./" aria-label="흙선 홈">흙선<span>HEUKSEON</span></a>
-          <p class="hero-step" id="hero-chapter">01 / 05 · 성형</p>
-          <div class="scroll-cue" aria-hidden="true">SCROLL TO MAKE <b>↓</b></div>
+          <nav class="hero-steps" aria-label="제작 단계">
+            <button type="button" data-stage="0" aria-current="step">성형</button>
+            <button type="button" data-stage="1">건조</button>
+            <button type="button" data-stage="2">초벌</button>
+            <button type="button" data-stage="3">시유</button>
+            <button type="button" data-stage="4">재벌</button>
+          </nav>
+          <div class="scroll-cue">스크롤해서 흙을 빚어 보세요</div>
           <a class="hero-skip" href="#story">건너뛰기 <span aria-hidden="true">↓</span></a>
           <i id="hero-progress" class="hero-progress" aria-hidden="true"></i>
         </div>
@@ -383,7 +389,7 @@
       </form>
       <p id="booking-result" role="status"></p>
     </dialog>
-    <script type="module" src="js/app.js?v=ember-1"></script>
+    <script type="module" src="js/app.js?v=stages-5"></script>
     <script src="js/home.js?v=tabs-1" defer></script>
     <script type="module" src="js/classes.js?v=split-2"></script>
   </body>

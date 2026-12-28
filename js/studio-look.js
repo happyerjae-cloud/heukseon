@@ -134,6 +134,7 @@ export function createStudioLook({ renderer, scene, group, material, key, hemi, 
 
   const warmWhite = new THREE.Color('#ffd9ae'), neutral = new THREE.Color('#fff0dc');
   const backdrop = '#1b1816';
+  const tint = new THREE.Color(), dryRoom = new THREE.Color('#24231f'), fireRoom = new THREE.Color('#2a140d');
   const ink = '#f2e9da', muted = '#cbbda9';
 
   // Fine clay dust in the workshop air, from the first lump until the kiln is lit. Fewer and smaller than embers.
@@ -182,17 +183,19 @@ export function createStudioLook({ renderer, scene, group, material, key, hemi, 
     dust.visible = phase < 2.05;
     // How much each scene is showing.
     const shaping = 1 - smooth(0.86, 1.18, phase);
-    const firstFire = smooth(1.72, 2.2, phase) * (1 - smooth(2.75, 3.2, phase));
-    const lastFire = smooth(3.7, 4.2, phase) * (1 - smooth(4.5, 4.95, phase));
+    const firstFire = 0.75 * smooth(1.8, 2.3, phase) * (1 - smooth(2.45, 2.85, phase));
+    const lastFire = smooth(3.9, 4.15, phase) * (1 - smooth(4.4, 4.8, phase));
     const firing = firstFire + lastFire;
     const drying = smooth(0.86, 1.18, phase) * (1 - smooth(1.72, 2.2, phase));
-    const glazing = smooth(2.75, 3.2, phase) * (1 - smooth(3.7, 4.2, phase));
-    const finished = smooth(4.5, 4.95, phase);
+    const glazing = smooth(2.5, 2.95, phase) * (1 - smooth(3.9, 4.15, phase));
+    const finished = smooth(4.4, 4.8, phase);
     const lit = glazing + finished;
     const wheelLeft = 1 - smooth(0.75, 1.1, phase);
-    narrative.wet.value = 1 - smooth(0.9, 1.4, phase);
+    narrative.wet.value = 1 - smooth(0.95, 1.65, phase);
     narrative.tooth.value = 1;
-    hero.style.setProperty('--story-bg', backdrop);
+    // The dark room keeps its value but takes a tint from the stage.
+    tint.set(backdrop).lerp(dryRoom, drying).lerp(fireRoom, Math.min(1, firstFire + lastFire));
+    hero.style.setProperty('--story-bg', '#' + tint.getHexString());
     hero.style.setProperty('--story-ink', ink);
     hero.style.setProperty('--story-muted', muted);
 
@@ -228,10 +231,10 @@ export function createStudioLook({ renderer, scene, group, material, key, hemi, 
     material.envMapIntensity = 0.5 * shaping + 0.95 * lit + 0.16 * drying + 0.22 * firing;
     key.color.lerp(warmWhite, shaping).lerp(neutral, lit);
     key.intensity = mixNumber(mixNumber(key.intensity, 4.6, shaping), 2.5, lit);
-    hemi.intensity = 0.45 * shaping + 0.22 * drying + 0.06 * firing + 0.14 * lit;
+    hemi.intensity = 0.45 * shaping + 0.85 * drying + 0.06 * firing + 0.14 * lit;
     fill.intensity = mixNumber(mixNumber(fill.intensity, 0.4, shaping), 0.1, lit);
-    rim.intensity = 2.4 * shaping + 1.6 * drying + 1.5 * firing + 2.2 * glazing + 2.6 * finished;
-    rim.color.set('#ffd2a0').lerp(new THREE.Color('#8fa8e8'), drying).lerp(new THREE.Color('#ff6a1c'), firing);
+    rim.intensity = 2.4 * shaping + 1.6 * drying + 1.5 * firing + 1.5 * lastFire + 2.2 * glazing + 2.6 * finished;
+    rim.color.set('#ffd2a0').lerp(new THREE.Color('#ddd6ca'), drying).lerp(new THREE.Color('#ff6a1c'), firing);
 
   };
 }

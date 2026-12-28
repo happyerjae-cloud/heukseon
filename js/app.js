@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import {createKilnStory,chapters} from './kiln-story.js?v=ember-1';
+import {createKilnStory,chapters} from './kiln-story.js?v=stages-4';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 
 const $=s=>document.querySelector(s);
@@ -14,6 +14,7 @@ catch(error){status.textContent='3D를 표시할 수 없어 콘셉트 이미지�
 if(renderer) init().catch(error=>{status.textContent='모델을 불러오지 못했습니다. 새로고침해 주세요.'; fallback.hidden=false; renderer.domElement.hidden=true; console.error(error); reveal();});
 
 async function init(){
+  const stageButtons=[...document.querySelectorAll('[data-stage]')];
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -65,7 +66,7 @@ async function init(){
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const ctx=shadowCanvas.getContext('2d');const gradient=ctx.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(40,40,30,.22)');gradient.addColorStop(.35,'rgba(40,40,30,.12)');gradient.addColorStop(1,'rgba(40,40,30,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
   const shadowTex=new THREE.CanvasTexture(shadowCanvas);const contact=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.8),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=-1.51;scene.add(contact);
   const narrative=isHero?createKilnStory({scene,group,meshes,material,key,fill,hemi,irregular:isHero}):null;
-  const studioLook=isHero?(await import('./studio-look.js?v=16')).createStudioLook({renderer,scene,group,material,key,hemi,fill,floor,contact,narrative,hero}):null;
+  const studioLook=isHero?(await import('./studio-look.js?v=18')).createStudioLook({renderer,scene,group,material,key,hemi,fill,floor,contact,narrative,hero}):null;
   let storyState={index:0,t:0,growth:1,angle:0,dark:0,fire:0},storyTime=0,storyPaused=false,lastChapter=-1,frameDt=.016;
   let scrollTarget=0,progress=0,hoverX=0,hoverY=0,hoverTargetX=0,hoverTargetY=0;
   const pointer={x:0,y:0,active:false};
@@ -95,12 +96,15 @@ async function init(){
       hero.style.setProperty('--story-muted','#'+new THREE.Color('#69705e').lerp(new THREE.Color('#aaa99f'),storyState.dark).lerp(new THREE.Color('#30352e'),storyState.finished).getHexString());
       const edge=storyState.t;const fade=storyState.finished>.5?1:(storyState.index===0?1:THREE.MathUtils.smoothstep(edge,0,.13))*(1-THREE.MathUtils.smoothstep(edge,.86,1));
       $('.hero-copy').style.opacity=fade;
+      const cta=$('.hero-cta');if(cta)cta.hidden=!(storyState.index===4&&storyState.t>.7);
       hero.dataset.finished=storyState.finished.toFixed(3);hero.dataset.tone=storyState.dark>.45?'dark':'light';
       hero.dataset.chapter=String(storyState.index);hero.dataset.growth=storyState.growth.toFixed(3);hero.dataset.rotation=group.rotation.y.toFixed(3);hero.dataset.coating=storyState.coating.toFixed(3);
       if(lastChapter!==storyState.index){
         lastChapter=storyState.index;const chapter=chapters[lastChapter];
         $('#story-title').textContent=chapter.title;$('#story-copy').textContent=chapter.copy;
-        $('#hero-chapter').textContent=`0${lastChapter+1} / 05 · ${chapter.name}`;
+        stageButtons.forEach((button,i)=>button.toggleAttribute('data-done',i<lastChapter));
+        stageButtons.forEach((button,i)=>i===lastChapter?button.setAttribute('aria-current','step'):button.removeAttribute('aria-current'));
+        const hint=$('.scroll-cue');if(hint)hint.textContent=lastChapter===2||lastChapter===4?'불 앞에서 마우스나 손끝을 움직여 보세요':'스크롤해서 흙을 빚어 보세요';
         document.querySelectorAll('button[data-chapter]').forEach((button,i)=>button.setAttribute('aria-current',String(i===lastChapter)));
         $('.glaze-panel')?.classList.toggle('is-relevant',lastChapter>=3);
       }
@@ -115,7 +119,7 @@ async function init(){
     progress+= (scrollTarget-progress)*ease;hoverX+=(hoverTargetX-hoverX)*ease;hoverY+=(hoverTargetY-hoverY)*ease;
     if(isHero)hero.style.setProperty('--hero-p',progress.toFixed(4));
     if(transition){const t=Math.min(1,(now-transition.start)/650),e=t*t*(3-2*t);material.color.copy(transition.color).lerp(transition.target.color,e);material.roughness=THREE.MathUtils.lerp(transition.roughness,transition.target.roughness,e);material.clearcoat=THREE.MathUtils.lerp(transition.clearcoat,transition.target.clearcoat,e);if(t===1)transition=null;}
-    draw();if(auto||transition||(isHero&&!storyPaused&&!reduced.matches&&(storyState.fire>.005))||Math.abs(scrollTarget-progress)>.0001||Math.abs(hoverTargetX-hoverX)>.001||Math.abs(hoverTargetY-hoverY)>.001)frame=requestAnimationFrame(loop);
+    draw();if(auto||transition||(isHero&&!storyPaused&&!reduced.matches&&(storyState.embers>.005))||Math.abs(scrollTarget-progress)>.0001||Math.abs(hoverTargetX-hoverX)>.001||Math.abs(hoverTargetY-hoverY)>.001)frame=requestAnimationFrame(loop);
   }
   function onScroll(){if(!isHero)return;const rect=hero.getBoundingClientRect();scrollTarget=THREE.MathUtils.clamp(-rect.top/Math.max(1,hero.offsetHeight-2*innerHeight),0,1);if(reduced.matches)progress=scrollTarget;wake();}
   window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);
@@ -123,6 +127,9 @@ async function init(){
   function setAuto(value){auto=value;$('#auto')?.setAttribute('aria-pressed',String(value));if($('#auto'))$('#auto').textContent=value?'회전 멈춤':'자동 회전';wake();}
   document.querySelectorAll('[data-glaze]').forEach((button,index)=>button.addEventListener('click',()=>{const g=glazes[button.dataset.glaze];document.querySelectorAll('[data-glaze]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('#glaze-description').textContent=g.description;$('#finish').textContent=g.finish;$('.number').textContent=`유약 0${index+1} / 03`;if(reduced.matches){material.color.set(g.color);material.roughness=g.roughness;material.clearcoat=g.clearcoat;transition=null;draw();}else transition={start:performance.now(),color:material.color.clone(),roughness:material.roughness,clearcoat:material.clearcoat,target:{color:new THREE.Color(g.color),roughness:g.roughness,clearcoat:g.clearcoat}};wake();}));
   if(isHero){
+    // Each step jumps to the point where that stage has finished changing; the pot then eases there.
+    const stops=[.8,.65,.83,.8,.84];
+    stageButtons.forEach((button,i)=>button.addEventListener('click',()=>{const top=window.scrollY+hero.getBoundingClientRect().top;window.scrollTo({top:top+(i+stops[i])/5*.72*(hero.offsetHeight-2*innerHeight),behavior:'instant'});}));
     canvas.setAttribute('aria-label','스크롤로 감상하는 도자기 제작 과정. 마우스를 움직이면 빛이 반응하고 불씨가 피어납니다.');
     canvas.style.touchAction='pan-y';
     hero.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();hoverTargetX=(e.clientX-r.left)/r.width*2-1;hoverTargetY=(e.clientY-r.top)/r.height*2-1;pointer.x=hoverTargetX;pointer.y=-hoverTargetY;pointer.active=true;wake();},{passive:true});

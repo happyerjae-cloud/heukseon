@@ -9,7 +9,7 @@ export const chapters=[
 ];
 const clamp=THREE.MathUtils.clamp;
 const smooth=(a,b,v)=>THREE.MathUtils.smoothstep(v,a,b);
-const colors={wet:new THREE.Color('#8f5f34'),dry:new THREE.Color('#b58553'),bisque:new THREE.Color('#bd905f')};
+const colors={wet:new THREE.Color('#6b3d22'),dry:new THREE.Color('#c6b9a8'),bisque:new THREE.Color('#dca98a')};
 
 export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irregular=false}){
   // One topology throughout: the vase itself starts as a ridged clay column and is pulled into shape.
@@ -36,16 +36,16 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
     mesh.updateMorphTargets();blank.dispose();
   }
   let spin=0;
-  const wet={value:0},tooth={value:0},grit={value:1},real={value:0};
+  const wet={value:0},tooth={value:0},grit={value:1},real={value:0},fired={value:0};
   meshes[0].geometry.computeBoundingBox();grit.value=28/(meshes[0].geometry.boundingBox.max.y-meshes[0].geometry.boundingBox.min.y);
   const coating={value:0},glazeColor={value:new THREE.Color('#efede6')},bodyColor={value:colors.wet.clone()},heat={value:0};
   material.onBeforeCompile=shader=>{
-    shader.uniforms.uCoating=coating;shader.uniforms.uBodyColor=bodyColor;shader.uniforms.uHeat=heat;shader.uniforms.uGlaze=glazeColor;shader.uniforms.uWet=wet;shader.uniforms.uGrit=grit;shader.uniforms.uTooth=tooth;shader.uniforms.uReal=real;
+    shader.uniforms.uCoating=coating;shader.uniforms.uBodyColor=bodyColor;shader.uniforms.uHeat=heat;shader.uniforms.uGlaze=glazeColor;shader.uniforms.uWet=wet;shader.uniforms.uGrit=grit;shader.uniforms.uTooth=tooth;shader.uniforms.uReal=real;shader.uniforms.uFired=fired;
     // Cylindrical coordinates from the UVs, so the spreading stain has no seam.
     shader.vertexShader='varying vec3 vClay;\nvarying vec3 vSkin;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <morphtarget_vertex>','#include <morphtarget_vertex>\nvSkin = transformed;');
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvClay = vec3(cos(uv.x * 6.28318) * 0.7, uv.y * 2.0, sin(uv.x * 6.28318) * 0.7);');
-    shader.fragmentShader=`uniform float uCoating, uHeat, uWet, uGrit, uTooth, uReal; uniform vec3 uBodyColor, uGlaze; varying vec3 vClay; varying vec3 vSkin;
+    shader.fragmentShader=`uniform float uCoating, uHeat, uWet, uGrit, uTooth, uReal, uFired; uniform vec3 uBodyColor, uGlaze; varying vec3 vClay; varying vec3 vSkin;
       float glazeHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
       float glazeNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
         return mix(mix(mix(glazeHash(i),glazeHash(i+vec3(1,0,0)),f.x),mix(glazeHash(i+vec3(0,1,0)),glazeHash(i+vec3(1,1,0)),f.x),f.y),
@@ -71,7 +71,8 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
       edge = blendEdge(edge, dripShape(p,  0.70, front, 0.09 * grow, 0.038), 0.045);
       edge = blendEdge(edge, dripShape(p,  1.60, front, 0.21 * grow, 0.031), 0.045);
       edge = blendEdge(edge, dripShape(p,  2.45, front, 0.06 * grow, 0.034), 0.045);
-      if (uReal > 0.5) edge = front - p.y; // one clean sweep from mouth to foot, no runs
+      // Dipped: the glaze climbs from the foot to the mouth in one slightly wavy line.
+      if (uReal > 0.5) edge = p.y - mix(-0.08, 1.08, uCoating) - 0.008 * sin(p.x * 3.0);
       float soft = fwidth(edge) + mix(0.0015, 0.022, uReal);
       float coated = uCoating <= 0.0 ? 0.0 : uCoating >= 1.0 ? 1.0 : 1.0 - smoothstep(-soft, soft, edge);
       float bead = coated * smoothstep(-0.022, 0.0, edge) * (1.0 - smoothstep(0.88, 1.0, uCoating));
@@ -84,15 +85,16 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
       float thin = coated * smoothstep(0.955, 0.995, p.y + 0.02 * (glazeNoise(skin) - 0.5));
       float speck = smoothstep(0.83, 0.9, glazeNoise(skin * 3.1)) + 0.5 * smoothstep(0.85, 0.92, glazeNoise(skin * 7.0));
       vec3 surface = mix(uBodyColor * (1.0 + (glazeNoise(skin * 0.2) - 0.5) * 0.45),
-        uGlaze * vec3(0.93, 0.89, 0.81) * (0.93 + 0.14 * glazeNoise(skin * 0.3)), coated);
+        // Unfired glaze is a flat, powdery white; the kiln turns it into the speckled cream.
+        mix(vec3(0.9, 0.89, 0.87), uGlaze * vec3(0.93, 0.89, 0.81) * (0.93 + 0.14 * glazeNoise(skin * 0.3)), uFired), coated);
       surface = mix(surface, uBodyColor * 1.05, thin * 0.75);
-      surface *= 1.0 - 0.14 * pooled;
-      surface = mix(surface, vec3(0.12, 0.065, 0.035), clamp(speck, 0.0, 1.0) * mix(0.3, 0.65, coated));
+      surface *= 1.0 - 0.14 * pooled * uFired;
+      surface = mix(surface, vec3(0.12, 0.065, 0.035), clamp(speck, 0.0, 1.0) * mix(0.3, mix(0.08, 0.65, uFired), coated));
       diffuseColor.rgb = mix(diffuseColor.rgb, surface * mix(grain, vec3(1.0), coated * 0.8), uReal);
       diffuseColor.rgb *= 1.0 + uTooth * (1.0 - coated) * ((glazeNoise(vSkin * uGrit) - 0.5) * 0.3 + (glazeNoise(vSkin * uGrit * 6.0) - 0.5) * 0.32);`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       roughnessFactor = mix(mix(0.91, 0.36, uWet * (0.55 + 0.45 * glazeNoise(vClay * 6.0))), 0.3, coated);
-      roughnessFactor = mix(roughnessFactor, mix(roughnessFactor * (0.9 + 0.2 * glazeNoise(vSkin * uGrit * 2.0)), 0.2 + 0.18 * glazeNoise(vSkin * uGrit * 0.6), coated), uReal);`);
+      roughnessFactor = mix(roughnessFactor, mix(roughnessFactor * (0.9 + 0.2 * glazeNoise(vSkin * uGrit * 2.0)), mix(0.97, 0.2 + 0.18 * glazeNoise(vSkin * uGrit * 0.6), uFired), coated), uReal);`);
     // Hand-made unevenness: the surface is never quite smooth, under glaze or bare.
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {
@@ -115,13 +117,13 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
     // A clear wet-looking layer only where there is glaze.
     shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
       #ifdef USE_CLEARCOAT
-        material.clearcoat = mix(material.clearcoat, 0.6 * coated, uReal);
+        material.clearcoat = mix(material.clearcoat, 0.6 * coated * uFired, uReal);
         material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.07, uReal);
       #endif`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      totalEmissiveRadiance += vec3(0.32, 0.036, 0.004) * uHeat * (1.0 - 0.8 * coated) * (1.0 - 0.65 * uReal);`);
+      totalEmissiveRadiance += vec3(0.32, 0.036, 0.004) * uHeat * (1.0 - 0.75 * coated) * (1.0 - 0.65 * uReal);`);
   };
-  material.customProgramCacheKey=()=> 'heukseon-kiln-v13';material.needsUpdate=true;
+  material.customProgramCacheKey=()=> 'heukseon-kiln-v15';material.needsUpdate=true;
   const wheel=new THREE.Group();scene.add(wheel);
   const wheelMat=new THREE.MeshStandardMaterial({color:'#615d54',roughness:.64,metalness:.32,transparent:true});
   const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.08,1.08,.10,80),wheelMat);disc.castShadow=true;disc.receiveShadow=true;wheel.add(disc);
@@ -129,7 +131,7 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
   for(const r of [.8,.98]){const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.009,8,80),ringMat);ring.rotation.x=Math.PI/2;ring.position.y=.055;wheel.add(ring);}
   // A small off-centre mark makes the wheel's two turns readable.
   const mark=new THREE.Mesh(new THREE.BoxGeometry(.12,.006,.025),ringMat);mark.position.set(.94,.055,0);wheel.add(mark);
-  const spot=new THREE.SpotLight('#e9f0ff',0,14,.35,.6,1.3);scene.add(spot,spot.target);
+  const spot=new THREE.SpotLight('#f3eee6',0,14,.35,.6,1.3);scene.add(spot,spot.target);
   // Only the key light casts a shadow; it travels with the drying light. Wide frustum keeps the long shadow whole.
   Object.assign(key.shadow.camera,{left:-6,right:6,bottom:-6,top:6});key.shadow.camera.updateProjectionMatrix();
   const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;
@@ -196,12 +198,15 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
     if(reduced){growth=1;angle=.5;}
     for(const m of meshes){m.morphTargetInfluences[0]=1-growth;m.visible=true;}
     const dryIn=smooth(.72,1.3,phase),dryOut=1-smooth(1.7,2.28,phase),dry=dryIn*dryOut;
-    const bisque=smooth(1.72,2.3,phase)*(1-smooth(2.65,3.25,phase));
-    const glazeFire=smooth(3.65,4.25,phase)*(1-smooth(4.42,4.96,phase));
+    const bisque=.75*smooth(1.8,2.3,phase)*(1-smooth(2.45,2.85,phase));
+    const glazeFire=smooth(3.9,4.15,phase)*(1-smooth(4.4,4.8,phase));
+    fired.value=smooth(4.3,4.75,phase);
     const fire=Math.max(bisque,glazeFire),dark=1-(1-dry)*(1-fire);
-    bodyColor.value.copy(colors.wet).lerp(colors.dry,smooth(.8,1.25,phase)).lerp(colors.bisque,smooth(2.1,2.9,phase));
+    // Embers are as thick in the first firing as in the second, and linger while the pot cools.
+    const embers=Math.max(glazeFire,smooth(1.8,2.25,phase)*(1-smooth(2.88,3.08,phase)));
+    bodyColor.value.copy(colors.wet).lerp(colors.dry,smooth(.95,1.7,phase)).lerp(colors.bisque,smooth(2.2,2.8,phase));
     coating.value=index<3?0:index===3?clamp((t-.06)/.88,0,1):1;
-    heat.value=fire*(index===4?.65:.23);
+    heat.value=fire*(index===4?1.1:.23);
     // Without any input the field still fills in as the visitor scrolls.
     const base=.1+.45*smooth(.4,1,t);
     material.envMapIntensity=THREE.MathUtils.lerp(.22,.025,dark);
@@ -209,12 +214,13 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
     key.color.set('#fff4de').lerp(new THREE.Color('#ff7426'),fire);
     key.intensity=THREE.MathUtils.lerp(3.7,.18,dark)+fire*.65;
     hemi.intensity=THREE.MathUtils.lerp(.32,.045,dark);fill.intensity=THREE.MathUtils.lerp(.18,.12,dark);fill.color.set('#dba888').lerp(new THREE.Color('#6789bb'),dry);
-    spot.intensity=55*dry;spot.visible=dry>.005;
+    spot.intensity=85*dry;spot.visible=dry>.005;
     // Drying sweep: front left -> above the mouth -> back right. The one shadow swings the opposite way.
     const sweep=smooth(.85,2.05,phase),arc=sweep*Math.PI,offset=manualLight.azimuth+.82;
     const orbit=new THREE.Vector3(-3.8*Math.cos(arc),3.1+Math.sin(arc)*2.3+manualLight.height-4,3.5*Math.cos(arc)).applyAxisAngle(THREE.Object3D.DEFAULT_UP,offset);
     spot.position.copy(group.position).add(orbit);spot.target.position.copy(group.position);
-    lamp.visible=dry>.03;lamp.material.opacity=dry;lamp.scale.setScalar(1.1);
+    lamp.visible=false; // drying is shade and soft side light, no visible lamp
+    lamp.material.opacity=dry;lamp.scale.setScalar(1.1);
     lamp.position.set(-2.5*Math.cos(arc),-.1+Math.sin(arc)*2.15,1.6*Math.cos(arc)).applyAxisAngle(THREE.Object3D.DEFAULT_UP,offset).add(group.position);
     // Hide the shadow briefly while the key light returns home for the firing.
     const follow=smooth(.72,1.0,phase)*(1-smooth(2.1,2.2,phase));
@@ -228,13 +234,12 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
       const y=group.position.y-2+life*5;
       const z=f.z+Math.sin(time*.3+f.seed)*.5;
       projected.set(x,y,z).project(camera);
-      if(fire<.01)f.lit=0;
+      if(embers<.01)f.lit=0;
       else if(pointer.active&&!reduced&&Math.hypot((projected.x-pointer.x)*camera.aspect,projected.y-pointer.y)<.45)f.lit=1;
-      const heatOf=f.extra?glazeFire:fire;
-      f.mesh.visible=heatOf>.003;
+      f.mesh.visible=embers>.003;
       f.mesh.position.set(x,y,z);f.mesh.quaternion.copy(camera.quaternion);
       f.mesh.scale.setScalar(f.size*(.9+.1*Math.sin(time*1.3+f.seed)));
-      f.mesh.material.uniforms.uTime.value=time;f.mesh.material.uniforms.uOpacity.value=heatOf*Math.sin(life*Math.PI)*(f.near?.55:.95)*Math.max(base,f.lit,glazeFire*.8);
+      f.mesh.material.uniforms.uTime.value=time;f.mesh.material.uniforms.uOpacity.value=embers*Math.sin(life*Math.PI)*(f.near?.55:.95)*Math.max(base,f.lit,embers*.8);
     }
     if(pointer.active&&!reduced&&fire>.25){
       const moved=lastPointer?Math.hypot(pointer.x-lastPointer.x,pointer.y-lastPointer.y):.05;
@@ -248,7 +253,7 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
       p.mesh.material.uniforms.uTime.value=time;p.mesh.material.uniforms.uOpacity.value=fire*(1-k*k);
     }
     emberLight.intensity=fire*(7+Math.sin(time*1.2)*1.2)*(.6+.4*base);emberLight.position.set(group.position.x+Math.sin(time*.41)*1.8,.4+Math.sin(time*.32),Math.cos(time*.27)*1.7);
-    current={index,t,growth,angle,dark,fire,coating:coating.value,finished,dry,sparks:sparks.filter(p=>p.mesh.visible).length};return current;
+    current={index,t,growth,angle,dark,fire,embers,coating:coating.value,finished,dry,sparks:sparks.filter(p=>p.mesh.visible).length};return current;
   }
-  return {update,sample,wet,tooth,real,wheel,wheelMat,ringMat,getState:()=>({...current}),dispose:()=>{glowMap.dispose();flameBase.dispose();}};
+  return {update,sample,wet,tooth,real,fired,wheel,wheelMat,ringMat,getState:()=>({...current}),dispose:()=>{glowMap.dispose();flameBase.dispose();}};
 }
