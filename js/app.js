@@ -76,15 +76,43 @@ async function init(){
     const phase=storyState.index+storyState.t;
     const extra=isHero?5+7*Math.sin(Math.PI*THREE.MathUtils.smoothstep(phase,.75,2.25)):0;
     const a=THREE.MathUtils.clamp(tilt+extra,-85,85)*Math.PI/180;
-    const radius=isHero&&stage.clientWidth<800?9.3:7.8;
+    const radius=7.8;
     const aimY=target.y-(isHero?.25*(1-storyState.growth):0);
     camera.position.set(0,aimY+Math.sin(a)*radius,Math.cos(a)*radius);camera.lookAt(0,aimY,0);floor.visible=contact.visible=tilt+extra>=0;
   }
-  function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.65?45:34;camera.updateProjectionMatrix();updateCamera();draw();}
+  function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.65?45:34;fit(w,h);updateCamera();draw();}
+  // Narrow screens put the words under the piece: size and place the piece in the room between logo and words.
+  const stacked=matchMedia('(max-width:1100px)');
+  let frames=null;
+  function fit(w,h){
+    frames=null;camera.zoom=1;camera.clearViewOffset();camera.updateProjectionMatrix();
+    if(!isHero||!stacked.matches)return;
+    const copy=$('.hero-copy'),title=$('#story-title'),text=$('#story-copy'),cta=$('.hero-cta');
+    const shown=[title.textContent,text.textContent,cta?.hidden];
+    let copyTop=h;
+    // The longest chapter decides, so the piece does not change size from one chapter to the next.
+    [...chapters,finishedChapter].forEach(words=>{
+      title.textContent=words.title;text.textContent=words.copy;if(cta)cta.hidden=words!==finishedChapter;
+      copyTop=Math.min(copyTop,copy.offsetTop);
+    });
+    [title.textContent,text.textContent]=shown;if(cta)cta.hidden=shown[2];
+    const brand=$('.hero-brand'),top=brand.offsetTop+brand.offsetHeight+16,end=copyTop-12;
+    group.position.set(0,0,0);updateCamera();camera.updateMatrixWorld();
+    const at=(x,y,z=0)=>{const v=new THREE.Vector3(x,y,z).project(camera);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h};};
+    const head=at(0,1.35).y,wide=at(1.5,-1.5).x-at(-1.5,-1.5).x;
+    const place=foot=>{
+      const zoom=Math.min(1.15,Math.max(.3,(end-top)/(foot-head)),w*.92/wide);
+      return {zoom,offset:h/2+((head+foot)/2-h/2)*zoom-(top+end)/2};
+    };
+    // The wheel reaches further down than the piece, so the first stage is framed on its own.
+    frames={bare:place(at(0,-1.85).y),wheel:place(at(0,-1.65,1.35).y)};
+    camera.zoom=frames.wheel.zoom;camera.setViewOffset(w,h,0,frames.wheel.offset,w,h);camera.updateProjectionMatrix();
+  }
+  document.fonts.ready.then(resize);
   const warmBackground=new THREE.Color('#e7e4db'),darkBackground=new THREE.Color('#1b202c'),fireBackground=new THREE.Color('#20100c'),finishedBackground=new THREE.Color('#b3ada0');
   function draw(){
-    group.position.x=isHero&&stage.clientWidth>=800?.5:0;
-    group.position.y=isHero&&stage.clientWidth<800?-.75:0;
+    group.position.x=isHero&&!stacked.matches?.5:0;
+    group.position.y=0;
     group.rotation.x=0;
     if(isHero){lightAzimuth=-.82+hoverX*1.1;lightHeight=4-hoverY*2;updateLight();}
     if(narrative){
@@ -117,7 +145,12 @@ async function init(){
       }
     }else group.rotation.y=yaw+hoverX*.14;
     floor.position.y=-1.515+group.position.y;contact.position.y=floor.position.y+.005;contact.position.x=group.position.x;
-    updateCamera();studioLook?.(storyState,storyTime);renderer.render(scene,camera);
+    updateCamera();
+    if(frames){
+      const left=1-THREE.MathUtils.smoothstep(storyState.index+storyState.t,.75,1.35),mix=key=>THREE.MathUtils.lerp(frames.bare[key],frames.wheel[key],left);
+      camera.zoom=mix('zoom');camera.view.offsetY=mix('offset');camera.updateProjectionMatrix();
+    }
+    studioLook?.(storyState,storyTime);renderer.render(scene,camera);
   }
   function loop(now){frame=0;if(!visible||document.hidden)return;const dt=Math.min((now-last)/1000,.05)||0;last=now;frameDt=dt;
     if(auto)yaw+=dt*.18;
