@@ -244,74 +244,86 @@ let selected = courses[0].id;
 
 // ---- picture side (wide screens): all images are stacked and cross-faded, so nothing loads mid-switch ----
 const frames = courses.map((c) => picture(c));
-const caption = el('div', { className: 'class-caption' });
-visual.append(el('div', { className: 'class-frame' }, ...frames), caption);
+visual.append(el('div', { className: 'class-frame' }, ...frames));
 
-// ---- list side ----
+// ---- three group tabs, each with its own accordion of courses ----
+const tabs = el('div', { className: 'class-tabs' });
+tabs.setAttribute('role', 'tablist');
+tabs.setAttribute('aria-label', '클래스 종류');
+section.querySelector('.class-split').before(tabs);
+
+const tabButtons = new Map();
+const panels = new Map();
 const items = new Map();
-list.replaceChildren(...groups.map((group) => el('div', { className: 'class-group' },
-  el('h3', { textContent: group.title }),
-  ...inGroup(group.id).map((c) => {
-    const button = el('button', { type: 'button', id: `class-${c.id}` },
-      el('span', { className: 'class-level', textContent: c.level }),
-      el('span', { className: 'class-name', textContent: c.name }),
-      el('i', { ariaHidden: 'true' }));
-    button.setAttribute('aria-controls', `panel-${c.id}`);
-    // on phones the picture and the button live inside the open item
-    const inner = el('div', { className: 'class-inner' },
-      el('figure', { className: 'class-mobile-figure' }, picture(c, { loading: 'lazy' })),
-      el('p', { textContent: c.intro }), factList(facts(c)), detailButton(c));
-    const panel = el('div', { className: 'class-panel', id: `panel-${c.id}` }, el('div', {}, inner));
-    panel.setAttribute('role', 'region');
-    panel.setAttribute('aria-labelledby', button.id);
-    const item = el('div', { className: 'class-item' }, el('h4', {}, button), panel);
-    button.addEventListener('click', () => keepInPlace(button, () => toggle(c.id)));
-    items.set(c.id, { item, button });
-    return item;
-  }))));
+const lastIn = new Map(groups.map((group) => [group.id, inGroup(group.id)[0].id]));
 
-function open(id, expanded) {
-  items.forEach(({ item, button }, key) => {
-    const on = expanded && key === id;
-    item.classList.toggle('is-open', on);
-    button.setAttribute('aria-expanded', String(on));
+function courseItem(c) {
+  const button = el('button', { type: 'button', id: `class-${c.id}` },
+    el('span', { className: 'class-level', textContent: c.level }),
+    el('span', { className: 'class-name', textContent: c.name }),
+    el('i', { ariaHidden: 'true' }));
+  button.setAttribute('aria-controls', `panel-${c.id}`);
+  // on phones the picture sits inside the open item
+  const inner = el('div', { className: 'class-inner' },
+    el('figure', { className: 'class-mobile-figure' }, picture(c, { loading: 'lazy' })),
+    el('p', { textContent: c.intro }), factList(facts(c)), detailButton(c));
+  const panel = el('div', { className: 'class-panel', id: `panel-${c.id}` }, el('div', {}, inner));
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-labelledby', button.id);
+  const item = el('div', { className: 'class-item' }, el('h3', {}, button), panel);
+  items.set(c.id, { item, button });
+  // Items open and close on their own: nothing above the pressed one changes, so the screen stays put.
+  button.addEventListener('click', () => {
+    setOpen(c.id, !item.classList.contains('is-open'));
+    show(c.id);
   });
+  return item;
 }
 
+groups.forEach((group, i) => {
+  const tab = el('button', { type: 'button', id: `class-tab-${group.id}`, textContent: group.title });
+  const panel = el('div', { className: 'class-group', id: `class-group-${group.id}` }, ...inGroup(group.id).map(courseItem));
+  tab.setAttribute('role', 'tab');
+  tab.setAttribute('aria-controls', panel.id);
+  panel.setAttribute('role', 'tabpanel');
+  panel.setAttribute('aria-labelledby', tab.id);
+  tab.addEventListener('click', () => show(lastIn.get(group.id)));
+  tab.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = groups[(i + step + groups.length) % groups.length].id;
+    show(lastIn.get(next));
+    tabButtons.get(next).focus();
+  });
+  tabs.append(tab);
+  tabButtons.set(group.id, tab);
+  panels.set(group.id, panel);
+});
+list.replaceChildren(...panels.values());
+
+function setOpen(id, expanded) {
+  const { item, button } = items.get(id);
+  item.classList.toggle('is-open', expanded);
+  button.setAttribute('aria-expanded', String(expanded));
+}
+
+// Switches to the course's tab and puts its picture up.
 function show(id) {
   selected = id;
-  const c = byId(id);
+  const { group } = byId(id);
+  lastIn.set(group, id);
+  tabButtons.forEach((tab, key) => {
+    tab.setAttribute('aria-selected', String(key === group));
+    tab.tabIndex = key === group ? 0 : -1;
+  });
+  panels.forEach((panel, key) => { panel.hidden = key !== group; });
+  items.forEach(({ item }, key) => item.classList.toggle('is-selected', key === id));
   frames.forEach((frame, i) => {
     const on = courses[i].id === id;
     frame.classList.toggle('is-shown', on);
     frame.setAttribute('aria-hidden', String(!on));
   });
-  items.forEach(({ item }, key) => item.classList.toggle('is-selected', key === id));
-  caption.replaceChildren(
-    el('p', { className: 'class-caption-name', textContent: c.name }),
-    el('p', { textContent: c.intro }),
-    factList([['수강 기간', c.period], ['수강료', c.fee]]),
-    detailButton(c));
-}
-
-// Only one item is open at a time; pressing the open one folds it, and the picture stays.
-function toggle(id) {
-  const isOpen = items.get(id).item.classList.contains('is-open');
-  show(id);
-  open(id, !isOpen);
-}
-
-// An item closing above the pressed one would drag it upwards, so follow it while the heights animate.
-function keepInPlace(node, change) {
-  const before = node.getBoundingClientRect().top;
-  const end = performance.now() + 450;
-  change();
-  const follow = () => {
-    const drift = node.getBoundingClientRect().top - before;
-    if (Math.abs(drift) > 0.5) scrollBy({ top: drift, behavior: 'instant' });
-    if (performance.now() < end) requestAnimationFrame(follow);
-  };
-  follow();
 }
 
 // ---- curriculum window ----
@@ -357,7 +369,7 @@ function openDetail(c, from) {
   detail.scrollTop = 0;
 }
 detail.querySelector('.dialog-header button').addEventListener('click', () => detail.close());
-detail.addEventListener('close', () => opener?.focus());
+detail.addEventListener('close', () => opener?.focus({ preventScroll: true }));
 
 // ---- booking is a demonstration: no personal details are asked for, and nothing is sent or stored ----
 const booking = document.querySelector('#booking-dialog');
@@ -373,7 +385,7 @@ const describe = () => {
   summary.textContent = `${c.period} · 회당 ${c.time} · 정원 ${c.size} · 가상 수강료 ${c.fee}`;
   result.textContent = '';
 };
-choice.addEventListener('change', () => { show(choice.value); open(choice.value, true); describe(); });
+choice.addEventListener('change', () => { setOpen(choice.value, true); show(choice.value); describe(); });
 function openBooking(id, from) {
   bookingOpener = from;
   form.reset();
@@ -389,11 +401,12 @@ form.addEventListener('submit', (e) => {
 booking.querySelector('.dialog-header button').addEventListener('click', () => booking.close());
 booking.addEventListener('close', () => {
   // the button that led here may belong to an item that has since been folded
-  (bookingOpener?.checkVisibility?.({ visibilityProperty: true }) ? bookingOpener : items.get(selected).button).focus();
+  (bookingOpener?.checkVisibility?.({ visibilityProperty: true }) ? bookingOpener : items.get(selected).button).focus({ preventScroll: true });
 });
 
+items.forEach((_, id) => setOpen(id, false));
+groups.forEach((group) => setOpen(lastIn.get(group.id), true));
 show(selected);
-open(selected, true);
 
 // The sticky picture sits below the fixed header, whatever its height.
 const header = document.querySelector('.site-header');

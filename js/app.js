@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import {createKilnStory,chapters} from './kiln-story.js?v=stages-4';
+import {createKilnStory,chapters,finishedChapter} from './kiln-story.js?v=type-2';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 
 const $=s=>document.querySelector(s);
@@ -67,7 +67,7 @@ async function init(){
   const shadowTex=new THREE.CanvasTexture(shadowCanvas);const contact=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.8),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=-1.51;scene.add(contact);
   const narrative=isHero?createKilnStory({scene,group,meshes,material,key,fill,hemi,irregular:isHero}):null;
   const studioLook=isHero?(await import('./studio-look.js?v=18')).createStudioLook({renderer,scene,group,material,key,hemi,fill,floor,contact,narrative,hero}):null;
-  let storyState={index:0,t:0,growth:1,angle:0,dark:0,fire:0},storyTime=0,storyPaused=false,lastChapter=-1,frameDt=.016;
+  let storyState={index:0,t:0,growth:1,angle:0,dark:0,fire:0},storyTime=0,storyPaused=false,lastChapter=-1,shownCopy=0,frameDt=.016;
   let scrollTarget=0,progress=0,hoverX=0,hoverY=0,hoverTargetX=0,hoverTargetY=0;
   const pointer={x:0,y:0,active:false};
   let lightMode=false, lightAzimuth=-.82,lightHeight=4;
@@ -94,14 +94,21 @@ async function init(){
       hero.style.setProperty('--story-bg','#'+bg.getHexString());
       hero.style.setProperty('--story-ink','#'+new THREE.Color('#30352e').lerp(new THREE.Color('#ece4d5'),storyState.dark).getHexString());
       hero.style.setProperty('--story-muted','#'+new THREE.Color('#69705e').lerp(new THREE.Color('#aaa99f'),storyState.dark).lerp(new THREE.Color('#30352e'),storyState.finished).getHexString());
-      const edge=storyState.t;const fade=storyState.finished>.5?1:(storyState.index===0?1:THREE.MathUtils.smoothstep(edge,0,.13))*(1-THREE.MathUtils.smoothstep(edge,.86,1));
+      const edge=storyState.t,last=storyState.index===4,done=last&&edge>=.75;
+      // Each description fades out before the next one; the last one hands over to the finished piece.
+      const fadeIn=storyState.index===0?1:THREE.MathUtils.smoothstep(edge,0,.13);
+      const fade=done?THREE.MathUtils.smoothstep(edge,.75,.81):fadeIn*(1-THREE.MathUtils.smoothstep(edge,last?.69:.86,last?.75:1));
       $('.hero-copy').style.opacity=fade;
-      const cta=$('.hero-cta');if(cta)cta.hidden=!(storyState.index===4&&storyState.t>.7);
+      const cta=$('.hero-cta');if(cta)cta.hidden=!done;
       hero.dataset.finished=storyState.finished.toFixed(3);hero.dataset.tone=storyState.dark>.45?'dark':'light';
       hero.dataset.chapter=String(storyState.index);hero.dataset.growth=storyState.growth.toFixed(3);hero.dataset.rotation=group.rotation.y.toFixed(3);hero.dataset.coating=storyState.coating.toFixed(3);
+      const copyKey=done?5:storyState.index;
+      if(shownCopy!==copyKey){
+        shownCopy=copyKey;const words=done?finishedChapter:chapters[copyKey];
+        $('#story-title').textContent=words.title;$('#story-copy').textContent=words.copy;
+      }
       if(lastChapter!==storyState.index){
-        lastChapter=storyState.index;const chapter=chapters[lastChapter];
-        $('#story-title').textContent=chapter.title;$('#story-copy').textContent=chapter.copy;
+        lastChapter=storyState.index;
         stageButtons.forEach((button,i)=>button.toggleAttribute('data-done',i<lastChapter));
         stageButtons.forEach((button,i)=>i===lastChapter?button.setAttribute('aria-current','step'):button.removeAttribute('aria-current'));
         const hint=$('.scroll-cue');if(hint)hint.textContent=lastChapter===2||lastChapter===4?'불 앞에서 마우스나 손끝을 움직여 보세요':'스크롤해서 흙을 빚어 보세요';

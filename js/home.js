@@ -11,8 +11,21 @@ const processData=[
  ['형태 위에 표면의 표정을 더합니다.','초벌한 기물에 유약을 입힙니다. 완성된 색과 광택은 유약뿐 아니라 흙과 소성 조건의 영향을 함께 받습니다.'],
  ['불을 지나 일상의 기물이 됩니다.','시유한 기물을 다시 굽고 충분히 식힙니다. 완성 상태를 확인한 뒤 사용할 수 있는 기물로 마무리합니다.']
 ];
+// One picture per stage: file, description for screen readers, caption.
+const processPhotos=[
+ ['home-making.png','물레 위 작은 기물의 벽을 손으로 다듬는 제작 장면','손이 지나간 자리'],
+ ['process-drying.jpg','줄지어 놓고 말리는 유약 없는 연회색 컵들','천천히 마르는 시간'],
+ ['process-bisque.jpg','선반 위에 놓인 유약 없는 붉은 흙빛 기물들','유약 전의 흙빛'],
+ ['process-glaze.jpg','작업대에서 접시에 흰 유약을 부어 입히는 장면','표면에 입히는 유약'],
+ ['process-firing.jpg','불빛이 비치는 가마 벽돌 위에 놓인 유약 컵들','불을 지나 남은 색']
+];
+const photo=document.querySelector('.process-photo img'),caption=document.querySelector('.process-photo figcaption span');
+function showPhoto(index){const [file,alt,text]=processPhotos[index],src='assets/'+file;if(photo.getAttribute('src')===src)return;photo.src=src;photo.alt=alt;photo.dataset.stage=index;caption.textContent=text;
+ photo.animate?.([{opacity:.2},{opacity:1}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:400,easing:'ease-out'});}
+// Fetch the other pictures as the section comes near, so a tab change does not flash.
+new IntersectionObserver(([entry],watcher)=>{if(!entry.isIntersecting)return;processPhotos.forEach(([file])=>{new Image().src='assets/'+file;});watcher.disconnect();},{rootMargin:'100% 0px'}).observe(document.querySelector('.process-photo'));
 const tabs=[...document.querySelectorAll('[data-step]')], panel=document.querySelector('#process-panel');
-function selectStep(index,focus=false){tabs.forEach((t,i)=>{t.setAttribute('aria-selected',String(i===index));t.tabIndex=i===index?0:-1;});panel.setAttribute('aria-labelledby',tabs[index].id);panel.querySelector('.process-number').textContent='0'+(index+1);panel.querySelector('h4').textContent=processData[index][0];panel.querySelector('p').textContent=processData[index][1];if(focus)tabs[index].focus();}
+function selectStep(index,focus=false){tabs.forEach((t,i)=>{t.setAttribute('aria-selected',String(i===index));t.tabIndex=i===index?0:-1;});panel.setAttribute('aria-labelledby',tabs[index].id);panel.querySelector('.process-number').textContent='0'+(index+1);panel.querySelector('h4').textContent=processData[index][0];panel.querySelector('p').textContent=processData[index][1];showPhoto(index);if(focus)tabs[index].focus();}
 tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>selectStep(i));tab.addEventListener('keydown',e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();selectStep(next,true);}});});
 // The header stays out of the 3D sequence and appears once it has been scrolled past.
 const header=document.querySelector('.site-header'),hero=document.querySelector('.home-hero');

@@ -7,6 +7,7 @@ export const chapters=[
   {name:'시유',en:'04 — GLAZING',title:'유약을\n고르게 입히다.',copy:'유약에 담그거나 부어 표면을 감쌉니다.\n가마에 붙지 않도록 굽의 유약은 닦아냅니다.',note:'담그기 → 굽 닦기'},
   {name:'재벌구이',en:'05 — GLAZE FIRING',title:'두 번째 불,\n재벌구이.',copy:'1,200℃가 넘는 불에서 유약이 녹아 유리막이 됩니다.\n가마 안에서 천천히 식히면 완성입니다.',note:'약 1,230~1,280℃'}
 ];
+export const finishedChapter={title:'불이 남긴\n하나의 곡선.',copy:'손끝에서 시작한 흙이 일상의 그릇이 되었습니다.\n당신의 손으로 빚는 시간도 만나보세요.'};
 const clamp=THREE.MathUtils.clamp;
 const smooth=(a,b,v)=>THREE.MathUtils.smoothstep(v,a,b);
 const colors={wet:new THREE.Color('#6b3d22'),dry:new THREE.Color('#c6b9a8'),bisque:new THREE.Color('#dca98a')};
