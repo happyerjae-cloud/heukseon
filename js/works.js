@@ -25,5 +25,10 @@ pots.forEach(spot=>spot.addEventListener('click',e=>{
   workOpener=spot;workDialog.showModal();
 }));
 workDialog.querySelector('button').addEventListener('click',()=>workDialog.close());
-workDialog.addEventListener('click',e=>{if(e.target===workDialog)workDialog.close();});
+// only a tap outside the window closes it; its own margin also reports the dialog as the target
+workDialog.addEventListener('click',e=>{
+  if(e.target!==workDialog)return;
+  const r=workDialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)workDialog.close();
+});
 workDialog.addEventListener('close',()=>workOpener?.focus({preventScroll:true}));

@@ -38,3 +38,7 @@ addEventListener('scroll',queueTint,{passive:true});
 addEventListener('resize',queueTint);
 addEventListener('load',queueTint);
 tintHeader();
+
+// Focus rings are only for people moving with the keyboard: Tab turns them on, a tap or click turns them off.
+addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('by-keyboard');},true);
+addEventListener('pointerdown',()=>document.documentElement.classList.remove('by-keyboard'),true);

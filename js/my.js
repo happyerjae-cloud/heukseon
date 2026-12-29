@@ -1,5 +1,5 @@
-import { courses } from './courses.js?v=3';
-import { currentUser, reservations, cancel, dayLabel, today } from './store.js?v=1';
+import { courses, unitOf, totalFee } from './courses.js?v=4';
+import { currentUser, reservations, cancel, dayLabel, today } from './store.js?v=2';
 
 const user = currentUser();
 if (!user) location.replace('account.html?next=my');
@@ -27,8 +27,8 @@ function card(r) {
     el('div', {},
       el('span', { className: 'booking-state', textContent: past ? '지난 예약' : '접수 완료' }),
       el('h2', { textContent: `${course.level} · ${course.name}` }),
-      el('p', { textContent: `${dayLabel(r.date)} ${r.time}` }),
-      el('p', { textContent: `${course.fee} · 예약번호 ${r.number}` })),
+      el('p', { textContent: `${dayLabel(r.date)} ${r.time} · ${r.people || 1}${unitOf(course)}` }),
+      el('p', { textContent: `${totalFee(course, r.people || 1)} · 예약번호 ${r.number}` })),
     past ? '' : button);
 }
 

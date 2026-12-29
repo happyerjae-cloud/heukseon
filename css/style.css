@@ -4759,3 +4759,158 @@ html body.home #main #works {
 html body.home #main #works .work-display > img {
   mix-blend-mode: screen;
 }
+
+/* Works page: the pictures follow one another closely instead of each filling a screen. */
+html body.home.works-page #main .work-screen {
+  min-height: 0;
+}
+
+html body.home.works-page #main .work-screen + .work-screen {
+  margin-top: 32px;
+}
+
+@media (max-width: 800px) {
+  html body.home.works-page #main .work-screen + .work-screen {
+    margin-top: 16px;
+  }
+}
+
+/* FAQ answers, set closer. */
+html body.home #main #faq .faq-list p {
+  line-height: 1.4;
+}
+
+/* Main page: the hint sits right under the photograph, lined up with its left edge. */
+html body.home:not(.subpage) #main .work-screen {
+  --room: calc(100svh - var(--header-h) - 90px);
+  flex-direction: column;
+}
+
+html body.home:not(.subpage) #main #works .work-screen .work-hint {
+  width: min(100%, calc(var(--room) * 1672 / 941));
+  margin: 8px 0 0;
+}
+
+/* Booking date: the value sits in the middle, like the time choices under it (including iOS). */
+#booking-dialog input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+#booking-dialog input[type="date"]::-webkit-datetime-edit {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  padding-left: 20px;
+}
+
+#booking-dialog input[type="date"]::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: center;
+}
+
+/* Phones and tablets: no ring around the close button a window focuses when it opens. */
+@media (max-width: 800px), (hover: none) {
+  html body dialog .dialog-header button, html body dialog .dialog-header button:focus, html body dialog .dialog-header button:focus-visible {
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* No ring around whatever was tapped, clicked or auto-selected; see js/menu.js for keyboard use. */
+html:not(.by-keyboard) *:focus, html:not(.by-keyboard) *:focus-visible, html:not(.by-keyboard) #booking-dialog .time-options label:has(:focus-visible) {
+  outline: none !important;
+}
+
+/* Windows: the close button stays at the top while the content scrolls under it. */
+dialog {
+  --dialog-pad: 35px;
+}
+
+@media (max-width: 800px) {
+  dialog {
+    --dialog-pad: 25px;
+  }
+}
+
+html body dialog .dialog-header {
+  position: sticky;
+  top: calc(-1 * var(--dialog-pad));
+  z-index: 10;
+  margin: calc(-1 * var(--dialog-pad)) calc(-1 * var(--dialog-pad)) 16px;
+  padding: 8px var(--dialog-pad);
+  background: var(--paper);
+}
+
+/* Class rows: the kind stands apart; the class's name and its description read as one. */
+html .home.subpage main #classes .course-body h3 {
+  gap: 14px;
+  margin-bottom: 2px;
+}
+
+html .home.subpage .course-body > p {
+  margin-top: 0;
+  line-height: 1.5;
+}
+
+/* Booking course: our own arrow, kept the same distance from the edge as the calendar icon below. */
+#booking-dialog select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 44px;
+  border-radius: var(--radius);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2330352e' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center;
+}
+
+/* Seats left, under the party size. */
+html body #booking-dialog #booking-seats {
+  margin: 6px 0 0;
+  font-size: 1.4rem;
+}
+
+#booking-dialog select:disabled, #booking-dialog button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Main page, wide screens: title, photograph, hint and link fit one screen.
+   The photograph's empty top fifth slides up behind the title. */
+@media (min-width: 801px) {
+  html body.home:not(.subpage) #main #works {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  html body.home:not(.subpage) #main #works .section-heading {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 8px;
+    pointer-events: none;
+  }
+
+  html body.home:not(.subpage) #main #works .work-screen {
+    --tall: calc((100svh - var(--header-h) - 290px) * 2.22);
+    display: block;
+    min-height: 0;
+  }
+
+  html body.home:not(.subpage) #main #works .work-screen .work-display {
+    width: min(100%, var(--tall));
+    margin: calc(min(100%, var(--tall)) * -.1126) auto 0;
+  }
+
+  html body.home:not(.subpage) #main #works .work-screen .work-hint {
+    width: min(100%, var(--tall));
+    margin: 8px auto 0;
+  }
+
+  html body.home:not(.subpage) #main #works .work-more {
+    margin-top: 0;
+  }
+}

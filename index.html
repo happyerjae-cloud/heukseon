@@ -10,7 +10,7 @@
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=char-3" />
+    <link rel="stylesheet" href="css/style.css?v=fit-2" />
     <style>
       /* Loading screen: the name rises in line by line, leaves the same way, then the dark opens onto the intro */
       html{font-size:0.625em}
@@ -85,8 +85,8 @@
     <header class="site-header">
       <a class="brand" href="./" aria-label="흙선 홈">흙선<span>HEUKSEON</span></a>
       <nav class="desktop-nav" aria-label="주요 메뉴">
-        <a href="#story">흙선 이야기</a><a href="#works">작품</a><a href="classes.html">클래스</a
-        ><a href="#visit">공간 안내</a>
+        <a href="#story">흙선 이야기</a><a href="classes.html">클래스</a
+        ><a href="#works">작품</a><a href="visit.html">공간 안내</a>
       </nav>
       <button
         class="menu-toggle"
@@ -98,8 +98,8 @@
       </button>
     </header>
     <nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden>
-      <a href="#story">흙선 이야기</a><a href="#works">작품</a><a href="classes.html">클래스</a
-      ><a href="#visit">공간 안내</a>
+      <a href="#story">흙선 이야기</a><a href="classes.html">클래스</a
+      ><a href="#works">작품</a><a href="visit.html">공간 안내</a>
     </nav>
     <main id="main">
       <div class="home-hero" id="experience">
@@ -263,12 +263,27 @@
           </div>
         </div>
       </section>
+      <section id="classes" class="classes section-shell">
+        <div class="class-wrap">
+          <div class="class-head">
+            <h2>흙에서 시작되는 <br />나만의 형태.</h2>
+            <p>
+              가벼운 체험부터 깊이 있는 창작까지. <br />처음이라면 이 클래스부터 만나보세요.
+            </p>
+          </div>
+          <div class="class-row">
+            <button type="button" class="row-nav is-prev" aria-label="이전 클래스">&lt;</button>
+            <div class="class-cards"></div>
+            <button type="button" class="row-nav is-next" aria-label="다음 클래스">&gt;</button>
+          </div>
+          <a class="text-link class-more" href="classes.html">전체 클래스 보기</a>
+        </div>
+      </section>
       <section id="works" class="works section-shell">
         <div class="section-heading">
           <h2>하나의 손길, <br />서로 다른 형태.</h2>
           <p>항아리와 화병, 사발과 잔. <br />흙과 유약에 따라 저마다 다른 표정을 담았습니다.</p>
         </div>
-        <p class="work-hint">도자기에 마우스를 올리거나 누르면 크게 볼 수 있습니다.</p>
         <div class="work-screen">
         <figure class="work-study work-display">
           <img
@@ -314,24 +329,9 @@
             </span>
           </a>
         </figure>
+        <p class="work-hint">도자기에 마우스를 올리거나 누르면 크게 볼 수 있습니다.</p>
         </div>
         <a class="text-link work-more" href="works.html">작품 더 보기</a>
-      </section>
-      <section id="classes" class="classes section-shell">
-        <div class="class-wrap">
-          <div class="class-head">
-            <h2>흙에서 시작되는 <br />나만의 형태.</h2>
-            <p>
-              가벼운 체험부터 깊이 있는 창작까지. <br />처음이라면 이 클래스부터 만나보세요.
-            </p>
-          </div>
-          <div class="class-row">
-            <button type="button" class="row-nav is-prev" aria-label="이전 클래스">&lt;</button>
-            <div class="class-cards"></div>
-            <button type="button" class="row-nav is-next" aria-label="다음 클래스">&gt;</button>
-          </div>
-          <a class="text-link class-more" href="classes.html">전체 클래스 보기</a>
-        </div>
       </section>
       <section id="visit" class="visit">
         <div class="visit-image">
@@ -404,10 +404,10 @@
       </div>
     </footer>
     <script type="module" src="js/app.js?v=intro-23"></script>
-    <script src="js/menu.js?v=3" defer></script>
+    <script src="js/menu.js?v=4" defer></script>
     <script src="js/sentences.js?v=3" defer></script>
     <script src="js/home.js?v=sub-7" defer></script>
-    <script src="js/works.js?v=3" defer></script>
-    <script type="module" src="js/featured.js?v=9"></script>
+    <script src="js/works.js?v=4" defer></script>
+    <script type="module" src="js/featured.js?v=seat-1"></script>
   </body>
 </html>

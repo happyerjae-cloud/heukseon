@@ -1,4 +1,4 @@
-import { courses } from './courses.js?v=3';
+import { courses } from './courses.js?v=4';
 
 // A row of course cards to drag through: the recommended ones come first. Full details are on classes.html.
 const picks = ['oneday', 'painting', 'kids', 'duo'];

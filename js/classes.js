@@ -1,5 +1,5 @@
-import { courses } from './courses.js?v=3';
-import { currentUser, reservations, reserve, dayLabel, today } from './store.js?v=1';
+import { courses, capacity, unitOf, totalFee } from './courses.js?v=4';
+import { currentUser, reservations, reserve, seatsTaken, dayLabel, today } from './store.js?v=2';
 
 const groups = [
   { id: 'experience', title: '체험 클래스' },
@@ -105,12 +105,36 @@ const describe = () => {
   summary.textContent = `${c.period} · 회당 ${c.time} · 정원 ${c.size} · 가상 수강료 ${c.fee}`;
 };
 choice.addEventListener('change', describe);
+
+// The party can be as large as the seats still free for the chosen class, date and time.
+const people = form.elements.people;
+const seats = document.querySelector('#booking-seats');
+const send = form.querySelector('[type="submit"]');
+function fillPeople() {
+  const c = byId(choice.value);
+  const unit = unitOf(c);
+  const date = form.elements.date.value;
+  const time = form.elements.time.value;
+  const taken = date && time ? seatsTaken(c.id, date, time) : 0;
+  const left = Math.max(capacity(c) - taken, 0);
+  const picked = Number(people.value) || 1;
+  people.replaceChildren(...(left
+    ? Array.from({ length: left }, (_, i) => el('option', { value: i + 1, textContent: `${i + 1}${unit}${unit === '팀' ? ` (${(i + 1) * 2}명)` : ''}` }))
+    : [el('option', { value: '', textContent: '예약 마감' })]));
+  people.value = left ? Math.min(picked, left) : '';
+  people.disabled = send.disabled = !left;
+  seats.textContent = date && time
+    ? `남은 자리 ${left}${unit} / 정원 ${c.size}`
+    : `정원 ${c.size} · 날짜와 시간을 고르면 남은 자리를 알려드립니다.`;
+}
 function openBooking(id, from) {
   bookingOpener = from;
   form.reset();
   form.elements.date.min = today();
   choice.value = id;
   describe();
+  people.replaceChildren();
+  fillPeople();
   title.textContent = '수업 예약';
   result.textContent = '';
   form.hidden = false;
@@ -119,7 +143,7 @@ function openBooking(id, from) {
 }
 form.addEventListener('submit', (e) => {
   e.preventDefault();
-  const wantedSlot = { course: choice.value, date: form.elements.date.value, time: form.elements.time.value };
+  const wantedSlot = { course: choice.value, date: form.elements.date.value, time: form.elements.time.value, people: people.value };
   if (!currentUser()) {
     // keep the choice while the visitor logs in
     sessionStorage.setItem('heukseon:pending', JSON.stringify(wantedSlot));
@@ -130,9 +154,16 @@ form.addEventListener('submit', (e) => {
     result.textContent = '같은 일정으로 이미 예약하셨습니다.';
     return;
   }
-  const r = reserve(wantedSlot.course, wantedSlot.date, wantedSlot.time);
-  const c = byId(r.course);
-  done.querySelector('dl').replaceWith(factList([['예약번호', r.number], ['과정', `${c.level} · ${c.name}`], ['날짜', dayLabel(r.date)], ['시간', r.time], ['수강료', c.fee]]));
+  const count = Number(people.value);
+  const c = byId(wantedSlot.course);
+  // seats may have been taken in another tab since the list was made
+  if (!count || count > capacity(c) - seatsTaken(c.id, wantedSlot.date, wantedSlot.time)) {
+    fillPeople();
+    result.textContent = '남은 자리가 바뀌었습니다. 인원을 다시 확인해 주세요.';
+    return;
+  }
+  const r = reserve(wantedSlot.course, wantedSlot.date, wantedSlot.time, count);
+  done.querySelector('dl').replaceWith(factList([['예약번호', r.number], ['과정', `${c.level} · ${c.name}`], ['날짜', dayLabel(r.date)], ['시간', r.time], ['인원', `${r.people}${unitOf(c)}`], ['수강료', totalFee(c, r.people)]]));
   title.textContent = '예약이 접수되었습니다';
   result.textContent = '';
   form.hidden = true;
@@ -141,7 +172,10 @@ form.addEventListener('submit', (e) => {
 });
 // the whole field opens the calendar, not only its small icon
 form.elements.date.addEventListener('click', () => form.elements.date.showPicker?.());
-form.addEventListener('change', () => { result.textContent = ''; });
+form.addEventListener('change', (e) => {
+  result.textContent = '';
+  if (e.target !== people) fillPeople();
+});
 booking.querySelector('.dialog-header button').addEventListener('click', () => booking.close());
 booking.addEventListener('close', () => bookingOpener?.focus({ preventScroll: true }));
 
@@ -153,6 +187,8 @@ if (pending && currentUser() && new URLSearchParams(location.search).has('resume
   openBooking(slot.course, null);
   form.elements.date.value = slot.date;
   form.elements.time.value = slot.time;
+  fillPeople();
+  if (slot.people && Number(slot.people) <= people.options.length) people.value = slot.people;
   result.textContent = '로그인되었습니다. 내용을 확인하고 예약하기를 눌러 주세요.';
 }
 

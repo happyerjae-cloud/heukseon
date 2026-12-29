@@ -36,9 +36,14 @@ export async function logIn(id, password) {
 
 export const reservations = () => read('heukseon:reservations', []).filter((r) => r.user === currentUser()?.id);
 
-export function reserve(course, date, time) {
+// seats taken for one class at one date and time, by every account in this browser
+export const seatsTaken = (course, date, time) => read('heukseon:reservations', [])
+  .filter((r) => r.course === course && r.date === date && r.time === time)
+  .reduce((sum, r) => sum + (r.people || 1), 0);
+
+export function reserve(course, date, time, people) {
   const all = read('heukseon:reservations', []);
-  const reservation = { number: `HS-${Date.now().toString(36).toUpperCase()}`, user: currentUser().id, course, date, time };
+  const reservation = { number: `HS-${Date.now().toString(36).toUpperCase()}`, user: currentUser().id, course, date, time, people };
   write('heukseon:reservations', [...all, reservation]);
   return reservation;
 }

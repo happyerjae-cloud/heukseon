@@ -1,4 +1,9 @@
 // Course data: the home cards, the class page list, the curriculum window and booking all read from here.
+// "6명" counts people, "3팀" counts pairs
+export const capacity = (c) => parseInt(c.size, 10);
+export const unitOf = (c) => c.size.replace(/[0-9]/g, '');
+export const totalFee = (c, count) => `${(Number(c.fee.replace(/[^0-9]/g, '')) * count).toLocaleString('ko-KR')}원`;
+
 export const courses = [
   {
     id: 'oneday',
