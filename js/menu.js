@@ -15,7 +15,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close
 
 // The header takes the colour of whatever section is passing beneath it, and light text on dark ones.
 const siteHeader=document.querySelector('.site-header');
-const bands=[...document.querySelectorAll('#works,#story,#classes,#visit,#faq,.account,.site-footer')];
+const bands=[...document.querySelectorAll('#works,#brand,#story,#classes,#visit,#faq,.account,.site-footer')];
 function tintHeader(){
   const line=siteHeader.offsetHeight;
   const under=bands.findLast(band=>{const r=band.getBoundingClientRect();return r.top<=line&&r.bottom>line-1;});

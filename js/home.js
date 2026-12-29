@@ -23,10 +23,10 @@ function selectStep(index,focus=false){tabs.forEach((t,i)=>{t.setAttribute('aria
 tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>selectStep(i));tab.addEventListener('keydown',e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();selectStep(next,true);}});});
 // The header stays out of the 3D sequence and appears once it has been scrolled past.
 const header=document.querySelector('.site-header'),hero=document.querySelector('.home-hero');
-function syncHeader(){const show=document.querySelector('#story').getBoundingClientRect().top<=header.offsetHeight+30;header.classList.toggle('is-visible',show);if(!show&&!menu.hidden)closeMenu();}
+function syncHeader(){const show=document.querySelector('#brand').getBoundingClientRect().top<=header.offsetHeight+30;header.classList.toggle('is-visible',show);if(!show&&!menu.hidden)closeMenu();}
 addEventListener('scroll',syncHeader,{passive:true});addEventListener('resize',syncHeader);syncHeader();
 // Skip jumps straight past the sequence instead of smooth-scrolling through every scene.
-document.querySelector('.hero-skip').addEventListener('click',e=>{e.preventDefault();const next=document.querySelector('#story');next.tabIndex=-1;next.scrollIntoView({behavior:'instant'});next.focus({preventScroll:true});syncHeader();});
+document.querySelector('.hero-skip').addEventListener('click',e=>{e.preventDefault();const next=document.querySelector('#brand');next.tabIndex=-1;next.scrollIntoView({behavior:'instant'});next.focus({preventScroll:true});syncHeader();});
 // When the sequence ends the hero shrinks away while the next section slides over it.
 function syncExit(){const past=-hero.getBoundingClientRect().top-(hero.offsetHeight-2*innerHeight);hero.style.setProperty('--exit',Math.min(1,Math.max(0,past/innerHeight)).toFixed(3));}
 addEventListener('scroll',syncExit,{passive:true});addEventListener('resize',syncExit);syncExit();
