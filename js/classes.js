@@ -1,5 +1,5 @@
 import { courses, capacity, unitOf, totalFee } from './courses.js?v=4';
-import { currentUser, reservations, reserve, seatsTaken, dayLabel, today } from './store.js?v=2';
+import { currentUser, reservations, reserve, seatsTaken, dayLabel, today } from './store.js?v=3';
 
 const groups = [
   { id: 'experience', title: '체험 클래스' },
@@ -109,7 +109,7 @@ choice.addEventListener('change', describe);
 // The party can be as large as the seats still free for the chosen class, date and time.
 const people = form.elements.people;
 const seats = document.querySelector('#booking-seats');
-const send = form.querySelector('[type="submit"]');
+const sends = [...form.querySelectorAll('[type="submit"]')];
 // Open hours, as visit.html states them: closed on Mondays, and every class has to end by 22:00.
 const closingMinute = 22 * 60;
 const startMinute = { '오전 11시': 11 * 60, '오후 3시': 15 * 60, '오후 7시': 19 * 60 };
@@ -145,7 +145,7 @@ function fillPeople() {
     : [el('option', { value: '', textContent: '예약 마감' })]));
   people.value = left ? Math.min(picked, left) : '';
   people.disabled = !left || monday;
-  send.disabled = people.disabled;
+  sends.forEach((button) => { button.disabled = people.disabled; });
   seats.textContent = date && time && !monday
     ? `남은 자리 ${left}${unit} / 정원 ${c.size}`
     : `정원 ${c.size} · 날짜와 시간을 고르면 남은 자리를 알려드립니다.`;
@@ -166,6 +166,7 @@ function openBooking(id, from) {
 }
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  const paying = e.submitter?.name === 'pay';
   const wantedSlot = { course: choice.value, date: form.elements.date.value, time: form.elements.time.value, people: people.value };
   if (!currentUser()) {
     // keep the choice while the visitor logs in
@@ -185,9 +186,9 @@ form.addEventListener('submit', (e) => {
     result.textContent = '남은 자리가 바뀌었습니다. 인원을 다시 확인해 주세요.';
     return;
   }
-  const r = reserve(wantedSlot.course, wantedSlot.date, wantedSlot.time, count);
-  done.querySelector('dl').replaceWith(factList([['예약번호', r.number], ['과정', `${c.level} · ${c.name}`], ['날짜', dayLabel(r.date)], ['시간', r.time], ['인원', `${r.people}${unitOf(c)}`], ['수강료', totalFee(c, r.people)]]));
-  title.textContent = '예약이 접수되었습니다';
+  const r = reserve(wantedSlot.course, wantedSlot.date, wantedSlot.time, count, paying);
+  done.querySelector('dl').replaceWith(factList([['예약번호', r.number], ['과정', `${c.level} · ${c.name}`], ['날짜', dayLabel(r.date)], ['시간', r.time], ['인원', `${r.people}${unitOf(c)}`], ['수강료', totalFee(c, r.people)], ['결제', r.paid ? '결제 완료 (가상)' : '결제 전 · 내 예약에서 할 수 있습니다']]));
+  title.textContent = paying ? '예약과 결제가 완료되었습니다' : '예약이 접수되었습니다';
   result.textContent = '';
   form.hidden = true;
   done.hidden = false;
@@ -212,7 +213,7 @@ if (pending && currentUser() && new URLSearchParams(location.search).has('resume
   form.elements.time.value = slot.time;
   fillPeople();
   if (slot.people && Number(slot.people) <= people.options.length) people.value = slot.people;
-  result.textContent = '로그인되었습니다. 내용을 확인하고 예약하기를 눌러 주세요.';
+  result.textContent = '로그인되었습니다. 내용을 확인하고 예약하기나 결제하기를 눌러 주세요.';
 }
 
 // A card on the home page links here as classes.html#<course id>: bring that course into view.

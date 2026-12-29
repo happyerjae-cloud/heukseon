@@ -5146,3 +5146,161 @@ html body.home:not(.subpage) #main #visit.visit-full .visit-way {
 html body.home.works-page #main .work-gallery .work-crop img {
   mix-blend-mode: screen;
 }
+
+/* My reservations: the way to the studio, folded until it is needed. */
+.my-way {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  word-break: keep-all;
+}
+
+.my-way summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.my-way summary::-webkit-details-marker {
+  display: none;
+}
+
+.my-way summary span::before {
+  content: "＋";
+}
+
+.my-way[open] summary span::before {
+  content: "－";
+}
+
+.my-way-body {
+  padding: 8px 0 24px;
+}
+
+html body .my-way .note {
+  margin: 20px 0 0;
+  font-size: 1.4rem;
+  color: var(--olive);
+}
+
+/* My reservations: the way to the studio, folded until it is needed. */
+.my-way {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  word-break: keep-all;
+}
+
+.my-way summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.my-way summary::-webkit-details-marker {
+  display: none;
+}
+
+.my-way summary span::before {
+  content: "＋";
+}
+
+.my-way[open] summary span::before {
+  content: "－";
+}
+
+.my-way-body {
+  padding: 8px 0 24px;
+}
+
+html body .my-way .note {
+  margin: 20px 0 0;
+  font-size: 1.4rem;
+  color: var(--olive);
+}
+
+/* My reservations: questions on paying, cancelling and changing, each folded on its own line. */
+.my-help {
+  margin-top: 56px;
+  text-align: left;
+  word-break: keep-all;
+}
+
+html body .my-help h2 {
+  margin: 0 0 16px;
+  font-family: var(--sans);
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+html body .my-help .my-way {
+  margin-top: 0;
+  border-bottom: 0;
+}
+
+html body .my-help .my-way summary {
+  font-size: 1.6rem;
+}
+
+html body .my-help .my-way-body p {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.6;
+}
+
+html body .my-help > .note {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 1.4rem;
+  color: var(--olive);
+}
+
+/* Booking window: reserve, or reserve and pay. */
+.booking-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 24px;
+}
+
+html body #booking-dialog .booking-actions > .course-book {
+  margin: 0;
+}
+
+html body #booking-dialog .booking-actions > .course-book:not([name="pay"]) {
+  border: 1px solid var(--deep);
+  background: transparent;
+  color: var(--deep);
+}
+
+html body #booking-dialog .booking-pay-note {
+  margin: 12px 0 0;
+  font-size: 1.4rem;
+  line-height: 1.5;
+  color: var(--olive);
+  word-break: keep-all;
+}
+
+.booking-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html body .account .booking-item .booking-buttons .booking-pay {
+  border-color: var(--deep);
+  background: var(--deep);
+  color: #fff;
+}

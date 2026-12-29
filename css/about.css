@@ -284,7 +284,7 @@ html body.about-page #main :is(h1, h2) br {
   .about-works figure img {
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    object-position: 94% center;
+    object-position: 80% center;
   }
 }
 
@@ -327,4 +327,14 @@ html body.about-page #main p.about-line {
   margin-top: 32px;
   font-size: 1.8rem;
   font-weight: 700;
+}
+
+/* Body text on this page, set closer. */
+html body.about-page #main p {
+  line-height: 1.4;
+}
+
+/* The finger and the spiral it draws both stay inside the frame. */
+.about-name .about-photo img {
+  object-position: center 40%;
 }
