@@ -10,7 +10,7 @@ export const chapters=[
 export const finishedChapter={title:'불이 남긴\n하나의 곡선.',copy:'손끝에서 시작한 흙이 일상의 그릇이 되었습니다.\n당신의 손으로 빚는 시간도 만나보세요.'};
 const clamp=THREE.MathUtils.clamp;
 const smooth=(a,b,v)=>THREE.MathUtils.smoothstep(v,a,b);
-const colors={wet:new THREE.Color('#6b3d22'),dry:new THREE.Color('#c6b9a8'),bisque:new THREE.Color('#dca98a')};
+const colors={wet:new THREE.Color('#827d76'),dry:new THREE.Color('#c6b9a8'),bisque:new THREE.Color('#dca98a')};
 
 export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irregular=false}){
   // One topology throughout: the vase itself starts as a ridged clay column and is pulled into shape.
@@ -185,7 +185,7 @@ export function createKilnStory({scene,group,meshes,material,key,fill,hemi,irreg
     let {index,t,finished}=sample(progress);if(reduced)t=index===4?1:.65;
     const phase=index+t;
     const dtSpin=manualLight.dt||.016;
-    let growth=index===0?smooth(.1,.9,t):1;
+    let growth=index===0?smooth(0,.25,t):1; // the raw lump is only glimpsed: a short scroll pulls it into shape
     let angle=index===0?4*Math.PI*t:4*Math.PI;
     if(index===2)angle+=2*Math.PI*t;
     if(index>=3)angle+=2*Math.PI;

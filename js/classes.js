@@ -1,4 +1,5 @@
 import { courses } from './courses.js?v=3';
+import { currentUser, reservations, reserve, dayLabel, today } from './store.js?v=1';
 
 const groups = [
   { id: 'experience', title: '체험 클래스' },
@@ -88,35 +89,72 @@ function openDetail(c, from) {
 detail.querySelector('.dialog-header button').addEventListener('click', () => detail.close());
 detail.addEventListener('close', () => opener?.focus({ preventScroll: true }));
 
-// ---- booking is a demonstration: no personal details are asked for, and nothing is sent or stored ----
+// ---- booking: a pretend reservation kept in this browser (see store.js) ----
 const booking = document.querySelector('#booking-dialog');
 const form = booking.querySelector('form');
 const choice = form.elements.course;
+const title = booking.querySelector('#dialog-title');
 const summary = document.querySelector('#booking-summary');
 const result = document.querySelector('#booking-result');
+const done = document.querySelector('#booking-done');
 let bookingOpener = null;
 choice.replaceChildren(...groups.map((group) => el('optgroup', { label: group.title },
   ...inGroup(group.id).map((c) => el('option', { value: c.id, textContent: `${c.level} · ${c.name}` })))));
 const describe = () => {
   const c = byId(choice.value);
   summary.textContent = `${c.period} · 회당 ${c.time} · 정원 ${c.size} · 가상 수강료 ${c.fee}`;
-  result.textContent = '';
 };
 choice.addEventListener('change', describe);
 function openBooking(id, from) {
   bookingOpener = from;
   form.reset();
+  form.elements.date.min = today();
   choice.value = id;
   describe();
+  title.textContent = '수업 예약';
+  result.textContent = '';
+  form.hidden = false;
+  done.hidden = true;
   booking.showModal();
 }
 form.addEventListener('submit', (e) => {
   e.preventDefault();
-  result.textContent = `선택 확인: ${byId(choice.value).name}, ${form.elements.day.value}. 데모 화면이라 실제 예약은 접수되지 않았습니다.`;
-  result.scrollIntoView({ block: 'nearest' });
+  const wantedSlot = { course: choice.value, date: form.elements.date.value, time: form.elements.time.value };
+  if (!currentUser()) {
+    // keep the choice while the visitor logs in
+    sessionStorage.setItem('heukseon:pending', JSON.stringify(wantedSlot));
+    location.assign('account.html?next=book');
+    return;
+  }
+  if (reservations().some((r) => r.course === wantedSlot.course && r.date === wantedSlot.date && r.time === wantedSlot.time)) {
+    result.textContent = '같은 일정으로 이미 예약하셨습니다.';
+    return;
+  }
+  const r = reserve(wantedSlot.course, wantedSlot.date, wantedSlot.time);
+  const c = byId(r.course);
+  done.querySelector('dl').replaceWith(factList([['예약번호', r.number], ['과정', `${c.level} · ${c.name}`], ['날짜', dayLabel(r.date)], ['시간', r.time], ['수강료', c.fee]]));
+  title.textContent = '예약이 접수되었습니다';
+  result.textContent = '';
+  form.hidden = true;
+  done.hidden = false;
+  booking.scrollTop = 0;
 });
+// the whole field opens the calendar, not only its small icon
+form.elements.date.addEventListener('click', () => form.elements.date.showPicker?.());
+form.addEventListener('change', () => { result.textContent = ''; });
 booking.querySelector('.dialog-header button').addEventListener('click', () => booking.close());
 booking.addEventListener('close', () => bookingOpener?.focus({ preventScroll: true }));
+
+// back from logging in: reopen the window with what was chosen
+const pending = sessionStorage.getItem('heukseon:pending');
+if (pending && currentUser() && new URLSearchParams(location.search).has('resume')) {
+  sessionStorage.removeItem('heukseon:pending');
+  const slot = JSON.parse(pending);
+  openBooking(slot.course, null);
+  form.elements.date.value = slot.date;
+  form.elements.time.value = slot.time;
+  result.textContent = '로그인되었습니다. 내용을 확인하고 예약하기를 눌러 주세요.';
+}
 
 // A card on the home page links here as classes.html#<course id>: bring that course into view.
 const wanted = document.getElementById(`class-${location.hash.slice(1)}`);

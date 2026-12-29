@@ -10,7 +10,7 @@
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=list-3" />
+    <link rel="stylesheet" href="css/style.css?v=head-1" />
     <style>html{font-size:0.625em}</style>
   </head>
   <body class="home subpage">
@@ -74,23 +74,29 @@
       <div class="dialog-header"><button type="button" id="dialog-close" aria-label="예약 창 닫기">닫기 ×</button>
       </div>
       <h2 id="dialog-title">수업 예약</h2>
-      <p>포트폴리오용 데모입니다. 이름이나 연락처는 받지 않으며, 입력한 내용은 저장하거나 보내지 않습니다.</p>
       <form>
         <label>과정<select name="course"></select></label>
         <p id="booking-summary"></p>
-        <label
-          >희망 요일<select name="day">
-            <option>평일 저녁</option>
-            <option>토요일 오전</option>
-            <option>토요일 오후</option>
-          </select></label
-        >
-        <button type="submit" class="course-book">선택 확인</button>
+        <label>희망 날짜<input type="date" name="date" required /></label>
+        <fieldset>
+          <legend>시간대</legend>
+          <div class="time-options">
+            <label><input type="radio" name="time" value="오전 11시" required />오전 11시</label>
+            <label><input type="radio" name="time" value="오후 3시" />오후 3시</label>
+            <label><input type="radio" name="time" value="오후 7시" />오후 7시</label>
+          </div>
+        </fieldset>
+        <button type="submit" class="course-book">예약하기</button>
       </form>
       <p id="booking-result" role="status"></p>
+      <div id="booking-done" hidden>
+        <p>예약 내용을 확인해 주세요. 가상 예약이라 실제 방문이나 결제는 필요하지 않습니다.</p>
+        <dl></dl>
+        <a class="course-book" href="my.html">내 예약 확인</a>
+      </div>
     </dialog>
-    <script src="js/menu.js?v=1" defer></script>
+    <script src="js/menu.js?v=2" defer></script>
     <script src="js/sentences.js?v=3" defer></script>
-    <script type="module" src="js/classes.js?v=list-1"></script>
+    <script type="module" src="js/classes.js?v=acct-1"></script>
   </body>
 </html>

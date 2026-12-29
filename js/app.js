@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import {createKilnStory,chapters,finishedChapter} from './kiln-story.js?v=type-2';
+import {createKilnStory,chapters,finishedChapter} from './kiln-story.js?v=copy-2';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 
 const $=s=>document.querySelector(s);
@@ -66,7 +66,7 @@ async function init(){
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const ctx=shadowCanvas.getContext('2d');const gradient=ctx.createRadialGradient(64,64,0,64,64,64);gradient.addColorStop(0,'rgba(40,40,30,.22)');gradient.addColorStop(.35,'rgba(40,40,30,.12)');gradient.addColorStop(1,'rgba(40,40,30,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);
   const shadowTex=new THREE.CanvasTexture(shadowCanvas);const contact=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.8),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=-1.51;scene.add(contact);
   const narrative=isHero?createKilnStory({scene,group,meshes,material,key,fill,hemi,irregular:isHero}):null;
-  const studioLook=isHero?(await import('./studio-look.js?v=18')).createStudioLook({renderer,scene,group,material,key,hemi,fill,floor,contact,narrative,hero}):null;
+  const studioLook=isHero?(await import('./studio-look.js?v=20')).createStudioLook({renderer,scene,group,material,key,hemi,fill,floor,contact,narrative,hero}):null;
   let storyState={index:0,t:0,growth:1,angle:0,dark:0,fire:0},storyTime=0,storyPaused=false,lastChapter=-1,shownCopy=0,frameDt=.016;
   let scrollTarget=0,progress=0,hoverX=0,hoverY=0,hoverTargetX=0,hoverTargetY=0;
   const pointer={x:0,y:0,active:false};
@@ -134,6 +134,7 @@ async function init(){
       if(shownCopy!==copyKey){
         shownCopy=copyKey;const words=done?finishedChapter:chapters[copyKey];
         $('#story-title').textContent=words.title;$('#story-copy').textContent=words.copy;
+        const stage=$('#story-stage');if(stage)stage.textContent=done?'완성':stageButtons[copyKey].textContent.trim();
       }
       if(lastChapter!==storyState.index){
         lastChapter=storyState.index;

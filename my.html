@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>내 예약 — 흙선 HEUKSEON</title>
+    <meta
+      name="description"
+      content="가상의 도자기공방 흙선의 내 예약 확인."
+    />
+    <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="css/style.css?v=head-1" />
+    <style>html{font-size:0.625em}</style>
+  </head>
+  <body class="home subpage">
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header class="site-header is-visible">
+      <a class="brand" href="./" aria-label="흙선 홈">흙선<span>HEUKSEON</span></a>
+      <nav class="desktop-nav" aria-label="주요 메뉴">
+        <a href="./#works">작품</a><a href="./#story">흙선 이야기</a><a href="classes.html">클래스</a
+        ><a href="./#visit">공간 안내</a>
+      </nav>
+      <button
+        class="menu-toggle"
+        aria-label="메뉴 열기"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        메뉴 <span>＋</span>
+      </button>
+    </header>
+    <nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden>
+      <a href="./#works">작품</a><a href="./#story">흙선 이야기</a><a href="classes.html">클래스</a
+      ><a href="./#visit">공간 안내</a>
+    </nav>
+    <main id="main">
+      <section class="account">
+        <div class="my-wrap">
+          <h1>내 예약</h1>
+          <p id="my-name"></p>
+          <div class="booking-list"></div>
+          <div class="booking-empty" hidden>
+            <p>아직 예약한 수업이 없습니다.</p>
+            <a class="course-book" href="classes.html">클래스 보러 가기</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-main">
+        <a class="brand" href="#main">흙선<span>HEUKSEON</span></a>
+        <p>흙으로 그린 형태. <br />일상에 남는 손길.</p>
+        <a href="#main">맨 위로 ↑</a>
+      </div>
+      <div class="footer-legal">
+        <p>
+          본 사이트는 개인 포트폴리오를 위한 가상의 도자기공방입니다. 실제 예약·결제·방문 서비스는
+          제공하지 않습니다. 클래스·제작 과정 사진은 이해를 돕기 위한 참고·연출 이미지이며, 공간 사진은 가상 연출 이미지입니다.
+        </p>
+        <span>© HEUKSEON · CONCEPT PROJECT</span>
+      </div>
+    </footer>
+    <script src="js/menu.js?v=2" defer></script>
+    <script type="module" src="js/my.js?v=1"></script>
+  </body>
+</html>

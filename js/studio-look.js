@@ -72,7 +72,7 @@ function wheelMap() {
   for (let i = 0; i < 420; i++) {
     const clay = random() > 0.62;
     ctx.strokeStyle = clay
-      ? `rgba(${140 + random() * 40},${90 + random() * 30},56,${0.15 + random() * 0.4})`
+      ? `rgba(${130 + random() * 30},${116 + random() * 28},98,${0.15 + random() * 0.4})`
       : `rgba(${random() > 0.5 ? '255,255,255' : '30,28,25'},${0.04 + random() * 0.1})`;
     ctx.lineWidth = 0.5 + random() * (clay ? 7 : 1.6);
     const start = random() * Math.PI * 2;
