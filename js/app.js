@@ -135,6 +135,12 @@ async function init(){
         shownCopy=copyKey;const words=done?finishedChapter:chapters[copyKey];
         $('#story-title').textContent=words.title;$('#story-copy').textContent=words.copy;
         const stage=$('#story-stage');if(stage)stage.textContent=done?'완성':stageButtons[copyKey].textContent.trim();
+        // the new words arrive one after another: stage name, title, then description
+        if(!matchMedia('(prefers-reduced-motion:reduce)').matches)['#story-stage','#story-title','#story-copy'].forEach((id,i)=>{
+          const line=$(id);if(!line)return;
+          line.getAnimations().forEach(a=>a.cancel());
+          line.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:600,delay:i*180,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'});
+        });
       }
       if(lastChapter!==storyState.index){
         lastChapter=storyState.index;

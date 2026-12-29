@@ -4136,7 +4136,7 @@ html .home .home-hero .hero-copy .intro {
   }
 }
 
-/* Accent for the stage's name: the word, then a short rule in the same clay colour. */
+/* Accent for the stage's name, in clay colour. */
 html .home .home-hero .hero-copy .hero-stage {
   display: flex;
   align-items: center;
@@ -4145,13 +4145,6 @@ html .home .home-hero .hero-copy .hero-stage {
   font-size: 1.6rem;
   letter-spacing: .08em;
   color: #dea57b;
-}
-
-html .home .home-hero .hero-copy .hero-stage::after {
-  content: "";
-  width: 32px;
-  height: 2px;
-  background: currentColor;
 }
 
 /* Tighter leading for the large intro title. */
@@ -4730,4 +4723,30 @@ html body.home #main #visit .visit-copy .visit-way {
   margin: 24px 0 0;
   padding: 0 0 2px;
   line-height: 1.4;
+}
+
+/* Intro: the stage name sits right over the large title. */
+html body.home .home-hero .hero-copy h1#story-title {
+  margin-top: 0;
+}
+
+html body.home .home-hero .hero-copy p#story-stage {
+  margin-bottom: 2px;
+}
+
+/* PC: the scroll hint reads across, centred at the foot of the intro. */
+@media (min-width: 1101px) {
+  html body.home .home-hero .scroll-cue {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 28px;
+    translate: -50% 0;
+    writing-mode: horizontal-tb;
+    white-space: nowrap;
+  }
+
+  html body.home .home-hero .scroll-cue::after {
+    content: '↓';
+  }
 }
