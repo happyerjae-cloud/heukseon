@@ -4734,14 +4734,14 @@ html body.home .home-hero .hero-copy p#story-stage {
   margin-bottom: 2px;
 }
 
-/* PC: the scroll hint reads across, centred at the foot of the intro. */
+/* PC: the scroll hint reads across, at the right side of the intro. */
 @media (min-width: 1101px) {
   html body.home .home-hero .scroll-cue {
-    left: 50%;
-    right: auto;
-    top: auto;
-    bottom: 28px;
-    translate: -50% 0;
+    left: auto;
+    right: var(--edge);
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
     writing-mode: horizontal-tb;
     white-space: nowrap;
   }
@@ -4749,4 +4749,13 @@ html body.home .home-hero .hero-copy p#story-stage {
   html body.home .home-hero .scroll-cue::after {
     content: '↓';
   }
+}
+
+/* Works on dark charcoal. "screen" lifts the photographs' black to the same colour, so no black box shows. */
+html body.home #main #works {
+  background: #222224;
+}
+
+html body.home #main #works .work-display > img {
+  mix-blend-mode: screen;
 }
