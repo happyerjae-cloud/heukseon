@@ -2048,7 +2048,7 @@ html {
 }
 
 /* Hero corners: logo, current step, scroll cue, skip. */
-#works:focus {
+#story:focus {
   outline: none;
 }
 
@@ -2135,7 +2135,7 @@ html {
   filter: brightness(calc(1 - var(--exit,0)*.35));
 }
 
-.home #works {
+.home #story {
   position: relative;
   z-index: 5;
   margin-top: -100svh;
@@ -3047,7 +3047,7 @@ html .home :is(#story,#classes,#works,#visit,#faq) {
   padding: var(--section-y) var(--edge);
 }
 
-html .home #works {
+html .home #story {
   margin-top: -100svh;
   border-radius: var(--radius) var(--radius) 0 0;
 }
@@ -3565,7 +3565,7 @@ html .home .head-link {
     margin: 0;
   }
   /* the same links under the content are only for narrow screens */
-  html .home :is(.class-more,.work-bottom > .text-link) {
+  html .home .work-bottom > .text-link {
     display: none;
   }
 }
@@ -4177,4 +4177,557 @@ html body.home:not(.subpage) #main :is(#works, #story, #classes, #visit, #faq) {
   html body.home:not(.subpage) #main :is(#works, #story, #classes, #visit, #faq) {
     padding-top: calc(var(--section-y) + 24px);
   }
+}
+
+/* Works: one large photograph with a link on each pot, two more below. */
+.work-display {
+  position: relative;
+}
+
+.work-display .spot {
+  position: absolute;
+  /* --x --y --w --h are percentages of the main photograph, written as bare numbers */
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1%);
+  height: calc(var(--h) * 1%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+}
+
+.work-display .spot:focus-visible {
+  outline: 2px solid #dea57b;
+}
+
+.spot-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  background: rgba(20,18,16,.55);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+/* the preview is placed against the whole photograph, not the small link box */
+.work-display .spot-preview {
+  position: absolute;
+  z-index: 3;
+  left: calc((var(--px) - var(--x)) / var(--w) * 100%);
+  top: calc((var(--py) - var(--y)) / var(--h) * 100%);
+  width: calc(34 / var(--w) * 100%); /* 34% of the photograph */
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, visibility .2s;
+}
+
+.spot-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(0,0,0,.55);
+}
+
+@media (hover: hover) and (min-width: 801px) {
+  .work-display .spot:hover .spot-preview, .work-display .spot:focus-visible .spot-preview {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+html body.home #main .work-hint {
+  margin: 12px 0 0;
+  font-size: 1.4rem;
+  color: var(--olive);
+}
+
+#work-dialog {
+  /* never wider than the window is tall enough to show picture and name together */
+  width: min(680px, calc(100vw - 32px), calc(85svh - 130px));
+}
+
+#work-dialog > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+@media (max-width: 800px) {
+  .spot-mark {
+    width: 22px;
+    height: 22px;
+    font-size: 1.4rem;
+  }
+}
+
+html .home #work-dialog h2 {
+  margin: 14px 0 0;
+}
+
+/* Works sits on black, the same as its photographs. */
+html body.home #main #works {
+  background: #000;
+  color: #f2e9da;
+}
+
+html body.home #main #works :is(h2, h3) {
+  color: #f2e9da;
+}
+
+html body.home #main #works :is(.section-heading p, .work-bottom p, .work-hint) {
+  color: #b9b0a2;
+}
+
+/* Header and mobile menu follow the section beneath them (js/menu.js sets --gnb-bg and .is-dark). */
+html body.home .site-header, html body.home .mobile-menu {
+  background: var(--gnb-bg, var(--paper));
+}
+
+html body.home .site-header {
+  transition: background-color .25s, opacity .25s, visibility .25s;
+}
+
+html body.home .site-header.is-dark {
+  border-color: rgba(255,255,255,.14);
+}
+
+html body.home .site-header.is-dark :is(.brand, .brand span, .desktop-nav a, .menu-toggle), html body.home .mobile-menu.is-dark a {
+  color: #f2e9da;
+}
+
+html body.home .mobile-menu.is-dark a {
+  border-color: rgba(255,255,255,.14);
+}
+
+/* Hamburger: three lines that fold into an x while the menu is open. */
+html body.home .menu-toggle {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin-right: -10px;
+  align-items: center;
+  justify-content: center;
+}
+
+html body.home .menu-toggle .bars, .menu-toggle .bars::before, .menu-toggle .bars::after {
+  display: block;
+  width: 24px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform .2s, background-color .2s;
+}
+
+html body.home .menu-toggle .bars {
+  position: relative;
+  margin: 0;
+}
+
+.menu-toggle .bars::before, .menu-toggle .bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.menu-toggle .bars::before {
+  transform: translateY(-7px);
+}
+
+.menu-toggle .bars::after {
+  transform: translateY(7px);
+}
+
+html body.home .menu-toggle[aria-expanded=true] .bars {
+  background: transparent;
+}
+
+.menu-toggle[aria-expanded=true] .bars::before {
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+
+.menu-toggle[aria-expanded=true] .bars::after {
+  background: var(--ink);
+  transform: rotate(-45deg);
+}
+
+html body.home .site-header.is-dark .menu-toggle[aria-expanded=true] .bars::before, html body.home .site-header.is-dark .menu-toggle[aria-expanded=true] .bars::after {
+  background: #f2e9da;
+}
+
+/* One picture, or one pair, to a screen: each is sized by the window's height as well as its width. */
+.work-screen {
+  --room: calc(100svh - var(--header-h) - 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.work-screen .work-display {
+  width: min(100%, calc(var(--room) * 1672 / 941));
+}
+
+/* two portrait crops that keep just the pot */
+.work-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
+  width: min(100%, calc(var(--room) * 1.6 + var(--gutter)));
+}
+
+.work-crop {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.work-crop img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: var(--focus) center;
+}
+
+@media (min-width: 801px) {
+  .work-screen {
+    min-height: calc(100svh - var(--header-h));
+  }
+}
+
+@media (max-width: 800px) {
+  .work-screen {
+    margin-top: 16px;
+  }
+
+  .work-pair {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    width: min(100%, calc(var(--room) * .8));
+  }
+}
+
+/* The two single pots are shown smaller, set against the right edge. */
+.work-screen:has(.work-pair) {
+  justify-content: flex-end;
+}
+
+.work-screen .work-pair {
+  width: min(56%, calc(var(--room) * 1.2));
+}
+
+@media (max-width: 800px) {
+  .work-screen .work-pair {
+    width: 70%;
+  }
+}
+
+/* The story's introduction, set closer. */
+html body.home #main #story .story-heading p {
+  line-height: 1.4;
+}
+
+/* Process steps: the step number stands on the left, its words beside it. */
+html body.home #main #process-panel {
+  padding-left: 120px;
+}
+
+html body.home #main #process-panel .process-number {
+  left: 0;
+  right: auto;
+  top: 24px;
+}
+
+html body.home #main #process-panel p {
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  html body.home #main #process-panel {
+    padding-left: 68px;
+  }
+
+  html body.home #main #process-panel .process-number {
+    font-size: 4.8rem;
+    top: 30px;
+  }
+}
+
+/* Process step heading: larger, and close to its description. */
+html body.home #main #process-panel h4 {
+  font-size: 2rem;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+
+html body.home #main #process-panel h4 + p {
+  margin-top: 0;
+}
+
+/* More room between the process photograph and the steps beside it. */
+@media (min-width: 801px) {
+  html body.home #main .process-grid > .process-content {
+    padding-left: clamp(24px, 5vw, 80px);
+  }
+}
+
+/* Name, glaze and forming method over the foot of a picture. */
+html body .work-display .spot-preview > .work-caption, html body .work-crop > .work-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  padding: 48px 16px 14px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(transparent, rgba(0, 0, 0, .82) 45%);
+  color: #f2e9da;
+  text-align: left;
+}
+
+.work-caption .work-name {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.work-facts {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.5;
+}
+
+.work-facts > div {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 8px;
+}
+
+.work-facts dt {
+  opacity: .65;
+}
+
+.work-facts dd {
+  margin: 0;
+}
+
+html .home #work-dialog .work-facts {
+  margin-top: 8px;
+}
+
+@media (hover: hover) {
+  .work-crop > .work-caption {
+    opacity: 0;
+    transition: opacity .2s;
+  }
+
+  .work-crop:hover > .work-caption, .work-crop:focus-visible > .work-caption {
+    opacity: 1;
+  }
+}
+
+/* The link from the first group of works to the rest. */
+html body.home #main #works .work-more {
+  display: table;
+  margin: 24px 0 0 auto;
+}
+
+html body.home.works-page main > #works {
+  padding-top: calc(var(--header-h) + 48px);
+  padding-bottom: var(--section-y);
+}
+
+html body .work-caption .work-facts dt {
+  color: #b9b0a2;
+  opacity: 1;
+}
+
+html body .work-caption .work-facts dd {
+  color: #f2e9da;
+}
+
+html .home #work-dialog .work-facts dt {
+  color: var(--olive);
+  opacity: 1;
+}
+
+/* Visit: the studio photograph, then the way there (sketch map and travel notes). */
+html body.home.visit-page #main #visit {
+  display: block;
+  padding-top: calc(var(--header-h) + 48px);
+}
+
+.place-photo {
+  margin: 0 0 56px;
+}
+
+.place-photo img {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 36vw, 560px);
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+html body.home #main #visit .section-heading {
+  margin-bottom: 32px;
+}
+
+.place-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 5vw, 80px);
+  align-items: start;
+}
+
+.place-map {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #dedbcf;
+}
+
+.place-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.place-map .road {
+  stroke: #f9f8f4;
+  stroke-width: 26;
+}
+
+.place-map .route {
+  stroke: #66745a;
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
+}
+
+.place-map span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+}
+
+.map-station {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #3f7d4f;
+  font-size: 1.6rem;
+}
+
+.map-station small {
+  position: absolute;
+  top: 100%;
+  margin-top: 6px;
+  white-space: nowrap;
+  font-size: 1.4rem;
+  color: #30352e;
+}
+
+.map-pin {
+  padding: 14px 32px;
+  border-radius: var(--radius);
+  background: #48523f;
+  font-size: 1.8rem;
+}
+
+.place-info {
+  margin: 0;
+}
+
+.place-info > div {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.place-info > div:first-child {
+  padding-top: 0;
+}
+
+.place-info dt {
+  margin-bottom: 6px;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.place-info dd {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.6;
+  color: var(--olive);
+  word-break: keep-all;
+}
+
+.place-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.place-foot .note {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--olive);
+  word-break: keep-all;
+}
+
+@media (max-width: 800px) {
+  .place-photo {
+    margin-bottom: 32px;
+  }
+
+  .place-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+html body.home:not(.subpage) #main #visit .visit-way {
+  margin-left: 24px;
+}
+
+/* "All classes" sits under the cards, placed like the link under the works. */
+html .home .class-more {
+  display: table;
+  margin: 24px 0 0 auto;
+}
+
+/* Studio introduction, set closer. */
+html body.home #main #visit :is(.visit-copy, .section-heading) p:not(.note) {
+  line-height: 1.4;
+}
+
+/* The directions link: its underline sits just under the words. */
+html body.home #main #visit .visit-copy .visit-way {
+  display: table;
+  min-height: 0;
+  margin: 24px 0 0;
+  padding: 0 0 2px;
+  line-height: 1.4;
 }
