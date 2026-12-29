@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import {createKilnStory,chapters,finishedChapter} from './kiln-story.js?v=copy-2';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
+import {showFilm} from './film.js?v=cta-1';
 
 const $=s=>document.querySelector(s);
 const stage=$('#stage'), status=$('#load-status'), fallback=$('#fallback');
@@ -9,9 +10,10 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // Lifts the loading screen (index.html) once there is something finished to show.
 const reveal=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>dispatchEvent(new Event('heukseon:ready'))));
 let renderer;
-try { renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'}); }
-catch(error){status.textContent='3D를 표시할 수 없어 콘셉트 이미지를 보여드립니다.';console.error(error);reveal();}
-if(renderer) init().catch(error=>{status.textContent='모델을 불러오지 못했습니다. 새로고침해 주세요.'; fallback.hidden=false; renderer.domElement.hidden=true; console.error(error); reveal();});
+// ?no3d shows what a browser without WebGL gets.
+try { if(isHero&&new URLSearchParams(location.search).has('no3d'))throw new Error('3D turned off'); renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'}); }
+catch(error){status.textContent='3D를 표시할 수 없어 콘셉트 이미지를 보여드립니다.';console.error(error);showFilm(hero);reveal();}
+if(renderer) init().catch(error=>{status.textContent='모델을 불러오지 못했습니다. 새로고침해 주세요.'; fallback.hidden=false; renderer.domElement.hidden=true; console.error(error); showFilm(hero); reveal();});
 
 async function init(){
   const stageButtons=[...document.querySelectorAll('[data-stage]')];
@@ -87,15 +89,15 @@ async function init(){
   function fit(w,h){
     frames=null;camera.zoom=1;camera.clearViewOffset();camera.updateProjectionMatrix();
     if(!isHero||!stacked.matches)return;
-    const copy=$('.hero-copy'),title=$('#story-title'),text=$('#story-copy'),cta=$('.hero-cta');
-    const shown=[title.textContent,text.textContent,cta?.hidden];
+    const copy=$('.hero-copy'),title=$('#story-title'),text=$('#story-copy');
+    const shown=[title.textContent,text.textContent];
     let copyTop=h;
     // The longest chapter decides, so the piece does not change size from one chapter to the next.
     [...chapters,finishedChapter].forEach(words=>{
-      title.textContent=words.title;text.textContent=words.copy;if(cta)cta.hidden=words!==finishedChapter;
+      title.textContent=words.title;text.textContent=words.copy;
       copyTop=Math.min(copyTop,copy.offsetTop);
     });
-    [title.textContent,text.textContent]=shown;if(cta)cta.hidden=shown[2];
+    [title.textContent,text.textContent]=shown;
     const brand=$('.hero-brand'),top=brand.offsetTop+brand.offsetHeight+16,end=copyTop-12;
     group.position.set(0,0,0);updateCamera();camera.updateMatrixWorld();
     const at=(x,y,z=0)=>{const v=new THREE.Vector3(x,y,z).project(camera);return {x:(v.x+1)/2*w,y:(1-v.y)/2*h};};
@@ -126,8 +128,7 @@ async function init(){
       // Each description fades out before the next one; the last one hands over to the finished piece.
       const fadeIn=storyState.index===0?1:THREE.MathUtils.smoothstep(edge,0,.13);
       const fade=done?THREE.MathUtils.smoothstep(edge,.75,.81):fadeIn*(1-THREE.MathUtils.smoothstep(edge,last?.69:.86,last?.75:1));
-      $('.hero-copy').style.opacity=fade;
-      const cta=$('.hero-cta');if(cta)cta.hidden=!done;
+      for(const id of ['#story-stage','#story-title','#story-copy'])$(id).style.opacity=fade;
       hero.dataset.finished=storyState.finished.toFixed(3);hero.dataset.tone=storyState.dark>.45?'dark':'light';
       hero.dataset.chapter=String(storyState.index);hero.dataset.growth=storyState.growth.toFixed(3);hero.dataset.rotation=group.rotation.y.toFixed(3);hero.dataset.coating=storyState.coating.toFixed(3);
       const copyKey=done?5:storyState.index;
@@ -172,7 +173,7 @@ async function init(){
   window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);
   function wake(){if(!frame&&visible&&!document.hidden){last=performance.now();frame=requestAnimationFrame(loop);}}
   function setAuto(value){auto=value;$('#auto')?.setAttribute('aria-pressed',String(value));if($('#auto'))$('#auto').textContent=value?'회전 멈춤':'자동 회전';wake();}
-  document.querySelectorAll('[data-glaze]').forEach((button,index)=>button.addEventListener('click',()=>{const g=glazes[button.dataset.glaze];document.querySelectorAll('[data-glaze]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('#glaze-description').textContent=g.description;$('#finish').textContent=g.finish;$('.number').textContent=`유약 0${index+1} / 03`;if(reduced.matches){material.color.set(g.color);material.roughness=g.roughness;material.clearcoat=g.clearcoat;transition=null;draw();}else transition={start:performance.now(),color:material.color.clone(),roughness:material.roughness,clearcoat:material.clearcoat,target:{color:new THREE.Color(g.color),roughness:g.roughness,clearcoat:g.clearcoat}};wake();}));
+  document.querySelectorAll('.swatches [data-glaze]').forEach((button,index)=>button.addEventListener('click',()=>{const g=glazes[button.dataset.glaze];document.querySelectorAll('.swatches [data-glaze]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('#glaze-description').textContent=g.description;$('#finish').textContent=g.finish;$('.number').textContent=`유약 0${index+1} / 03`;if(reduced.matches){material.color.set(g.color);material.roughness=g.roughness;material.clearcoat=g.clearcoat;transition=null;draw();}else transition={start:performance.now(),color:material.color.clone(),roughness:material.roughness,clearcoat:material.clearcoat,target:{color:new THREE.Color(g.color),roughness:g.roughness,clearcoat:g.clearcoat}};wake();}));
   if(isHero){
     // Each step jumps to the point where that stage has finished changing; the pot then eases there.
     const stops=[.8,.65,.83,.8,.84];
@@ -220,7 +221,7 @@ async function init(){
   }
   const ro=new ResizeObserver(resize);ro.observe(stage);
   const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)wake();});io.observe(stage);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});reduced.addEventListener('change',()=>{if(reduced.matches){setAuto(false);hoverX=hoverY=hoverTargetX=hoverTargetY=0;onScroll();draw();}else{setAuto(true);onScroll();}});
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setAuto(false);fallback.hidden=false;canvas.hidden=true;status.textContent='3D 연결이 중단되었습니다. 페이지를 새로고침해 주세요.';});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();setAuto(false);fallback.hidden=false;canvas.hidden=true;status.textContent='3D 연결이 중단되었습니다. 페이지를 새로고침해 주세요.';showFilm(hero);});
   updateLight();resize();onScroll();fallback.hidden=true;status.textContent='';setAuto(auto);reveal();
   window.addEventListener('pagehide',event=>{if(event.persisted)return;cancelAnimationFrame(frame);ro.disconnect();io.disconnect();window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);scene.traverse(o=>{o.geometry?.dispose();if(o.material) o.material.dispose();});narrative?.dispose();bump.dispose();clayColor.dispose();shadowTex.dispose();env.dispose();renderer.dispose();},{once:true});
   // Read-only diagnostics for verifying the generated surface and UI state.

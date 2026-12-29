@@ -17,6 +17,8 @@ pots.forEach(spot=>{
   name.className='work-name';name.replaceWith(caption);caption.append(name,facts(spot));
 });
 pots.forEach(spot=>spot.addEventListener('click',e=>{
+  // on the home page a pot is a link to the works page, so let it go there
+  if(spot.getAttribute('href')==='works.html')return;
   e.preventDefault();
   const picture=spot.querySelector('img'),large=workDialog.querySelector('img');
   large.src=spot.getAttribute('href');large.alt=picture.alt;

@@ -110,9 +110,31 @@ choice.addEventListener('change', describe);
 const people = form.elements.people;
 const seats = document.querySelector('#booking-seats');
 const send = form.querySelector('[type="submit"]');
+// Open hours, as visit.html states them: closed on Mondays, and every class has to end by 22:00.
+const closingMinute = 22 * 60;
+const startMinute = { '오전 11시': 11 * 60, '오후 3시': 15 * 60, '오후 7시': 19 * 60 };
+const minutesOf = (length) => Number(length.match(/(\d+)시간/)?.[1] || 0) * 60 + Number(length.match(/(\d+)분/)?.[1] || 0);
+const closedDay = document.querySelector('#booking-day');
+const hours = document.querySelector('#booking-hours');
+function applyHours(c) {
+  const tooLate = [...form.querySelectorAll('[name="time"]')].filter((slot) => {
+    slot.disabled = startMinute[slot.value] + minutesOf(c.time) > closingMinute;
+    if (slot.disabled) slot.checked = false;
+    return slot.disabled;
+  });
+  hours.textContent = tooLate.length
+    ? `22시에 문을 닫아, ${c.time} 수업은 ${tooLate.map((slot) => slot.value).join(', ')}를 고를 수 없습니다.`
+    : '운영 시간 10:00~22:00 · 월요일 휴무';
+  const date = form.elements.date.value;
+  const monday = Boolean(date) && new Date(`${date}T00:00`).getDay() === 1;
+  closedDay.textContent = monday ? '월요일은 휴무입니다. 다른 날짜를 골라 주세요.' : '';
+  closedDay.hidden = !monday;
+  return monday;
+}
 function fillPeople() {
   const c = byId(choice.value);
   const unit = unitOf(c);
+  const monday = applyHours(c);
   const date = form.elements.date.value;
   const time = form.elements.time.value;
   const taken = date && time ? seatsTaken(c.id, date, time) : 0;
@@ -122,8 +144,9 @@ function fillPeople() {
     ? Array.from({ length: left }, (_, i) => el('option', { value: i + 1, textContent: `${i + 1}${unit}${unit === '팀' ? ` (${(i + 1) * 2}명)` : ''}` }))
     : [el('option', { value: '', textContent: '예약 마감' })]));
   people.value = left ? Math.min(picked, left) : '';
-  people.disabled = send.disabled = !left;
-  seats.textContent = date && time
+  people.disabled = !left || monday;
+  send.disabled = people.disabled;
+  seats.textContent = date && time && !monday
     ? `남은 자리 ${left}${unit} / 정원 ${c.size}`
     : `정원 ${c.size} · 날짜와 시간을 고르면 남은 자리를 알려드립니다.`;
 }

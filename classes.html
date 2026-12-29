@@ -24,7 +24,7 @@
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=seat-1" />
+    <link rel="stylesheet" href="css/style.css?v=hours-1" />
     <style>html{font-size:0.625em}</style>
   </head>
   <body class="home subpage">
@@ -32,8 +32,8 @@
     <header class="site-header is-visible">
       <a class="brand" href="./" aria-label="흙선 홈">흙선<span>HEUKSEON</span></a>
       <nav class="desktop-nav" aria-label="주요 메뉴">
-        <a href="./#brand">흙선 이야기</a><a href="classes.html" aria-current="page">클래스</a
-        ><a href="./#works">작품</a><a href="visit.html">공간 안내</a>
+        <a href="about.html">흙선 이야기</a><a href="classes.html" aria-current="page">클래스</a
+        ><a href="works.html">작품</a><a href="visit.html">공간 안내</a>
       </nav>
       <button
         class="menu-toggle"
@@ -45,8 +45,8 @@
       </button>
     </header>
     <nav id="mobile-menu" class="mobile-menu" aria-label="모바일 메뉴" hidden>
-      <a href="./#brand">흙선 이야기</a><a href="classes.html" aria-current="page">클래스</a
-      ><a href="./#works">작품</a><a href="visit.html">공간 안내</a>
+      <a href="about.html">흙선 이야기</a><a href="classes.html" aria-current="page">클래스</a
+      ><a href="works.html">작품</a><a href="visit.html">공간 안내</a>
     </nav>
     <main id="main">
       <section id="classes" class="classes section-shell">
@@ -60,8 +60,8 @@
           <nav class="group-nav" aria-label="클래스 종류"></nav>
           <div class="course-groups"></div>
           <p class="class-disclaimer">
-            가격·정원·일정은 포트폴리오용 가상 설정이며, 재료비와 소성비 포함 여부는 아직 정하지
-            않았습니다. 실제 예약은 받지 않습니다.
+            수강료에는 재료비와 소성비가 포함되어 있습니다. 가격·정원·일정은 포트폴리오용 가상
+            설정이며, 실제 예약은 받지 않습니다.
           </p>
         </div>
       </section>
@@ -92,6 +92,7 @@
         <label>과정<select name="course"></select></label>
         <p id="booking-summary"></p>
         <label>희망 날짜<input type="date" name="date" required /></label>
+        <p id="booking-day" role="status" hidden></p>
         <fieldset>
           <legend>시간대</legend>
           <div class="time-options">
@@ -99,6 +100,7 @@
             <label><input type="radio" name="time" value="오후 3시" />오후 3시</label>
             <label><input type="radio" name="time" value="오후 7시" />오후 7시</label>
           </div>
+          <p id="booking-hours"></p>
         </fieldset>
         <label>인원<select name="people" required aria-describedby="booking-seats"></select></label>
         <p id="booking-seats"></p>
@@ -111,8 +113,8 @@
         <a class="course-book" href="my.html">내 예약 확인</a>
       </div>
     </dialog>
-    <script src="js/menu.js?v=5" defer></script>
+    <script src="js/menu.js?v=7" defer></script>
     <script src="js/sentences.js?v=3" defer></script>
-    <script type="module" src="js/classes.js?v=seat-1"></script>
+    <script type="module" src="js/classes.js?v=hours-2"></script>
   </body>
 </html>
