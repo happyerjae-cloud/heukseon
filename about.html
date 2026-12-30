@@ -24,8 +24,9 @@
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=merge-1" />
-    <link rel="stylesheet" href="css/about.css?v=7" />
+    <link rel="stylesheet" href="css/style.css?v=black-1" />
+    <link rel="stylesheet" href="css/about.css?v=10" />
+    <link rel="stylesheet" href="css/motion.css?v=51" />
     <style>html{font-size:0.625em}</style>
   </head>
   <body class="home subpage about-page">
@@ -50,29 +51,95 @@
       ><a href="works.html">작품</a><a href="visit.html">공간 안내</a>
     </nav>
     <main id="main">
-      <!-- 사진 교체 위치: 자연광이 드는 공방 전경 (가로형) -->
-      <section class="about-hero" aria-labelledby="about-title">
-        <img class="about-drift" src="img/web/story_bg.jpg" alt="큰 창으로 햇빛이 드는 작업대와 도자기 선반이 있는 흙선 공방의 가상 공간" width="1911" height="823" fetchpriority="high" />
-        <div class="about-hero-copy">
-          <h1 id="about-title" data-reveal>흙에 남겨진, <br />나만의 선.</h1>
-          <p data-reveal>완벽한 형태보다 손길이 남은 형태를 좋아합니다.</p>
+      <h1 class="page-title">흙선 이야기</h1>
+
+      <section id="story" class="story section-shell">
+        <div class="story-heading">
+          <h2>손끝에서 시작해, <br />일상에 머무는 것.</h2>
+          <p>
+            반듯한 대칭보다 손길이 남은 곡선에 마음이 갑니다. <br />흙선은 형태와 표면, 쓰임 사이의
+            균형을 찾습니다. <br />비워 두어도, 무언가를 담아도 자연스러운 기물로.
+          </p>
+        </div>
+        <div class="process-grid">
+          <figure class="process-photo">
+            <div class="process-frame">
+              <img
+                src="assets/home-making.png"
+                alt="물레 위 작은 기물의 벽을 손으로 다듬는 제작 장면"
+                loading="lazy"
+                width="1536"
+                height="1024"
+              />
+            </div>
+            <figcaption><span>손이 지나간 자리</span></figcaption>
+          </figure>
+          <div class="process-content">
+            <h3>이 곡선은 <br />어떻게 만들어질까요?</h3>
+            <div class="process-tabs" role="tablist" aria-label="도자기 제작 단계">
+              <button
+                role="tab"
+                id="process-tab-0"
+                aria-controls="process-panel"
+                aria-selected="true"
+                data-step="0"
+              >
+                01 성형</button
+              ><button
+                role="tab"
+                id="process-tab-1"
+                aria-controls="process-panel"
+                aria-selected="false"
+                tabindex="-1"
+                data-step="1"
+              >
+                02 건조</button
+              ><button
+                role="tab"
+                id="process-tab-2"
+                aria-controls="process-panel"
+                aria-selected="false"
+                tabindex="-1"
+                data-step="2"
+              >
+                03 초벌</button
+              ><button
+                role="tab"
+                id="process-tab-3"
+                aria-controls="process-panel"
+                aria-selected="false"
+                tabindex="-1"
+                data-step="3"
+              >
+                04 시유</button
+              ><button
+                role="tab"
+                id="process-tab-4"
+                aria-controls="process-panel"
+                aria-selected="false"
+                tabindex="-1"
+                data-step="4"
+              >
+                05 재벌
+              </button>
+            </div>
+            <div id="process-panel" role="tabpanel" aria-labelledby="process-tab-0" tabindex="0">
+              <span class="process-number" aria-hidden="true">01</span>
+              <h4>흙에 첫 번째 선을 만듭니다.</h4>
+              <p>
+                손으로 누르고 쌓거나, 물레 위에서 천천히 끌어올립니다. 손의 힘과 속도에 따라 기물의
+                곡선이 달라집니다.
+              </p>
+            </div>
+            <p class="process-note">
+              성형 → 건조 → 초벌구이 → 시유 → 재벌구이. 소성 뒤에는 충분한 냉각을 거칩니다. 빛과
+              불씨는 과정을 표현하는 연출입니다.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section class="about-block about-name" aria-labelledby="name-title">
-        <!-- 사진 교체 위치: 손자국·성형 흔적이 남은 흙 표면 클로즈업 (세로형) -->
-        <figure class="about-photo" data-reveal>
-          <img class="about-drift" src="img/web/ourshop_02.jpg" alt="돌아가는 흙 안쪽에 손가락 끝으로 나선 모양의 선을 내는 모습" width="1000" height="1501" loading="lazy" />
-        </figure>
-        <div class="about-text" data-reveal>
-          <h2 id="name-title">흙으로 그린 선, <br />일상에 남는 온기.</h2>
-          <p>‘흙선’은 흙 위에 남은 손길, 누구도 똑같이 그릴 수 없는 저마다의 선을 뜻합니다.</p>
-          <p>같은 흙을 같은 방법으로 빚어도 형태는 저마다 다릅니다. 손의 힘과 머무는 시간이 서로 다른 선을 만듭니다.</p>
-          <p>그 작은 차이가 각자의 이야기가 되고, 세상에 하나뿐인 기물이 됩니다.</p>
-        </div>
-      </section>
-
-      <section class="about-block about-start" aria-labelledby="start-title">
+      <section class="about-block about-start about-story" aria-labelledby="start-title">
         <!-- 사진 교체 위치: 흙을 손으로 빚는 제작 장면 (가로형) -->
         <figure class="about-photo" data-reveal>
           <img class="about-drift" src="img/web/about-making.jpg" alt="물레 위에서 두 손으로 그릇의 벽을 다듬는 모습" width="1536" height="1024" loading="lazy" />
@@ -84,30 +151,6 @@
           <p>반듯하지 않아도, 조금 서툴러도 괜찮습니다. 흙선은 그렇게 시작되었습니다.</p>
           <p class="about-line">모두의 손끝에서, 서로 다른 아름다움이 시작됩니다.</p>
         </div>
-      </section>
-
-      <section class="about-block about-values" aria-labelledby="values-title">
-        <h2 id="values-title" data-reveal>흙선이 소중하게 여기는 것.</h2>
-        <ul>
-          <li data-reveal>
-            <!-- 사진 교체 위치: 비대칭 형태의 도자기 (4:5) -->
-            <img src="img/web/ourshop_03.jpg" alt="가장자리가 물결치듯 고르지 않은 손빚기 도자기 볼" width="900" height="1124" loading="lazy" />
-            <h3>서툰 형태의 아름다움</h3>
-            <p>반듯하지 않아도 괜찮습니다. <br />손길이 남은 형태에는 저마다의 아름다움이 있습니다.</p>
-          </li>
-          <li data-reveal>
-            <!-- 사진 교체 위치: 천천히 도자기를 성형하는 손 (4:5). -->
-            <img src="img/web/ourshop_05.jpg?v=2" alt="흙 묻은 두 손으로 물레 위 기물의 벽을 천천히 올리는 모습" width="800" height="1000" loading="lazy" />
-            <h3>자신만의 속도</h3>
-            <p>결과만큼 만드는 과정도 중요합니다. <br />서두르지 않고 자신의 속도로 흙을 빚습니다.</p>
-          </li>
-          <li data-reveal>
-            <!-- 사진 교체 위치: 일상에서 쓰는 도자기 컵과 접시 (4:5) -->
-            <img src="img/web/ourshop_04.jpg" alt="식탁 위의 도자기 머그 두 잔과 크루아상을 담은 접시" width="900" height="1124" loading="lazy" />
-            <h3>일상에 스며드는 쓰임</h3>
-            <p>특별한 날뿐 아니라 평범한 일상에서도 자연스럽게 함께할 수 있는 기물을 만듭니다.</p>
-          </li>
-        </ul>
       </section>
 
       <section class="about-block about-works" aria-labelledby="pieces-title">
@@ -146,7 +189,9 @@
       </div>
     </footer>
     <script src="js/about.js?v=1" defer></script>
-    <script src="js/menu.js?v=7" defer></script>
+    <script src="js/process.js?v=1" defer></script>
+    <script src="js/menu.js?v=13" defer></script>
     <script src="js/sentences.js?v=3" defer></script>
+    <script src="js/motion.js?v=23" defer></script>
   </body>
 </html>

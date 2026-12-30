@@ -4363,7 +4363,7 @@ html body.home .site-header.is-dark .menu-toggle[aria-expanded=true] .bars::befo
 }
 
 .work-screen .work-display {
-  width: min(100%, calc(var(--room) * 1672 / 941));
+  width: min(100%, calc(var(--room) * 1672 / 771));
 }
 
 /* two portrait crops that keep just the pot */
@@ -4747,14 +4747,15 @@ html body.home .home-hero .hero-copy p#story-stage {
   }
 }
 
-/* Works on dark charcoal. "screen" lifts the photographs' black to the same colour, so no black box shows. */
-html body.home #main #works {
+/* Works on black, the same as the photograph's own ground. */
+html body.home:not(.works-page) #main #works {
+  background: #000;
+}
+
+html body.home.works-page #main #works {
   background: #222224;
 }
 
-html body.home #main #works .work-display > img {
-  mix-blend-mode: screen;
-}
 
 /* Works page: the pictures follow one another closely instead of each filling a screen. */
 html body.home.works-page #main .work-screen {
@@ -4783,7 +4784,7 @@ html body.home:not(.subpage) #main .work-screen {
 }
 
 html body.home:not(.subpage) #main #works .work-screen .work-hint {
-  width: min(100%, calc(var(--room) * 1672 / 941));
+  width: min(100%, calc(var(--room) * 1672 / 771));
   margin: 8px 0 0;
 }
 
@@ -4896,14 +4897,14 @@ html body #booking-dialog :is(#booking-seats, #booking-day, #booking-hours) {
   }
 
   html body.home:not(.subpage) #main #works .work-screen {
-    --tall: calc((100svh - var(--header-h) - 272px) * 2.22);
+    --tall: calc((100svh - var(--header-h) - 296px) * 2.17);
     display: block;
     min-height: 0;
   }
 
   html body.home:not(.subpage) #main #works .work-screen .work-display {
     width: min(100%, var(--tall));
-    margin: calc(min(100%, var(--tall)) * -.1126) auto 0;
+    margin: 0 auto;
   }
 
   html body.home:not(.subpage) #main #works .work-screen .work-hint {
@@ -5082,7 +5083,7 @@ html body.home:not(.subpage) #main #visit.visit-full {
   align-items: center;
   min-height: calc(100svh - var(--header-h));
   padding: var(--section-y) var(--edge);
-  background: #bba78f url("../img/web/ourshop_bg.jpg") left center / cover no-repeat;
+  background: #bba78f url("../img/web/ourshop_bg3.jpg") left center / cover no-repeat;
 }
 
 html body.home:not(.subpage) #main #visit.visit-full > .visit-copy {
@@ -5101,23 +5102,25 @@ html body.home:not(.subpage) #main #visit.visit-full :is(h2, p, p.note, .visit-w
     align-items: flex-start;
     min-height: 100svh;
     padding-bottom: 0;
-    background:
-      linear-gradient(to bottom, #bba78f 46%, rgba(187, 167, 143, 0) 62%),
-      #bba78f url("../img/web/ourshop_bg.jpg") 40% bottom / auto 54% no-repeat;
+    background: #bba78f url("../img/web/ourshop_bg4.jpg") center / cover no-repeat;
   }
 }
 
 html body.home:not(.subpage) #main #visit.visit-full .visit-way {
   align-self: flex-start;
-  text-decoration: underline;
-  text-underline-offset: 8px;
+  text-decoration: none;
 }
 
 @media (max-width: 800px) {
   html body.home:not(.subpage) #main #visit.visit-full {
     flex-direction: column;
     justify-content: flex-start;
-    padding-top: 48px;
+    padding-top: 6svh;
+    align-items: center;
+  }
+
+  html body.home:not(.subpage) #main #visit.visit-full > .visit-copy {
+    width: 240px;
   }
 }
 
@@ -5142,9 +5145,13 @@ html body.home:not(.subpage) #main #visit.visit-full .visit-way {
   aspect-ratio: var(--ratio);
 }
 
-/* the photographs' black melts into the wall */
+/* The photographs keep their own colour; the one under the pointer brightens. */
 html body.home.works-page #main .work-gallery .work-crop img {
-  mix-blend-mode: screen;
+  transition: filter .3s ease;
+}
+
+html body.home.works-page #main .work-gallery .work-crop:is(:hover, :focus-visible) img {
+  filter: brightness(1.18) saturate(1.08);
 }
 
 /* My reservations: the way to the studio, folded until it is needed. */

@@ -24,7 +24,8 @@
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=seat-1" />
+    <link rel="stylesheet" href="css/style.css?v=black-1" />
+    <link rel="stylesheet" href="css/motion.css?v=51" />
     <style>html{font-size:0.625em}</style>
   </head>
   <body class="home subpage visit-page">
@@ -52,10 +53,10 @@
       <section id="visit" class="visit">
         <figure class="place-photo">
           <img
-            src="assets/home-studio.jpg"
-            alt="나무 작업대와 물레, 도자기 선반이 있는 흙선 공방의 가상 공간 시안"
-                        width="1536"
-            height="1024"
+            src="img/web/ourshop_bg3.jpg"
+            alt="큰 창 옆의 긴 나무 작업대와 도자기 선반, 물레가 있는 흙선 공방의 가상 공간 시안"
+            width="1916"
+            height="821"
           />
         </figure>
         <div class="section-heading">
@@ -71,12 +72,32 @@
             <span class="map-station" style="left:15.5%;top:26.7%">2<small>성수역</small></span>
             <span class="map-pin" style="left:72.5%;top:73.3%">흙선</span>
           </div>
-          <dl class="place-info">
-            <div><dt>공방 위치</dt><dd>서울 성동구 성수동</dd></div>
-            <div><dt>대중교통</dt><dd>지하철 2호선 성수역에서 도보 약 7분<br />버스는 성수역 정류장에서 내려 같은 길로 오세요.</dd></div>
-            <div><dt>주차</dt><dd>전용 주차 공간 1대 (예약 시 먼저 요청)<br />자리가 없으면 인근 공영주차장을 이용해 주세요.</dd></div>
-            <div><dt>운영 시간</dt><dd>10:00~22:00 · 월요일 휴무</dd></div>
-          </dl>
+          <div class="place-ask">
+            <details class="my-way" open>
+              <summary>공방 위치<span aria-hidden="true"></span></summary>
+              <div class="my-way-body">
+                <p>서울 성동구 성수동</p>
+              </div>
+            </details>
+            <details class="my-way">
+              <summary>대중교통<span aria-hidden="true"></span></summary>
+              <div class="my-way-body">
+                <p>지하철 2호선 성수역에서 도보 약 7분<br />버스는 성수역 정류장에서 내려 같은 길로 오세요.</p>
+              </div>
+            </details>
+            <details class="my-way">
+              <summary>주차<span aria-hidden="true"></span></summary>
+              <div class="my-way-body">
+                <p>전용 주차 공간 1대 (예약 시 먼저 요청)<br />자리가 없으면 인근 공영주차장을 이용해 주세요.</p>
+              </div>
+            </details>
+            <details class="my-way">
+              <summary>운영 시간<span aria-hidden="true"></span></summary>
+              <div class="my-way-body">
+                <p>10:00~22:00 · 월요일 휴무</p>
+              </div>
+            </details>
+          </div>
         </div>
         <div class="place-foot">
           <p class="note">사진과 위치·약도·교통 안내는 가상 설정입니다. 실제 방문 가능한 장소가 아닙니다.</p>
@@ -97,7 +118,8 @@
         <span>© HEUKSEON · CONCEPT PROJECT</span>
       </div>
     </footer>
-    <script src="js/menu.js?v=7" defer></script>
+    <script src="js/menu.js?v=13" defer></script>
     <script src="js/sentences.js?v=3" defer></script>
+    <script src="js/motion.js?v=23" defer></script>
   </body>
 </html>

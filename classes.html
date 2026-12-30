@@ -24,7 +24,8 @@
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=pay-1" />
+    <link rel="stylesheet" href="css/style.css?v=black-1" />
+    <link rel="stylesheet" href="css/motion.css?v=51" />
     <style>html{font-size:0.625em}</style>
   </head>
   <body class="home subpage">
@@ -81,17 +82,29 @@
       </div>
     </footer>
     <dialog id="detail-dialog" aria-labelledby="detail-title">
-      <div class="dialog-header"><button type="button" aria-label="커리큘럼 창 닫기">닫기 ×</button></div>
+      <div class="dialog-header"><button type="button" aria-label="커리큘럼 창 닫기"><span aria-hidden="true">×</span></button></div>
       <div class="detail-body"></div>
     </dialog>
     <dialog id="booking-dialog" aria-labelledby="dialog-title">
-      <div class="dialog-header"><button type="button" id="dialog-close" aria-label="예약 창 닫기">닫기 ×</button>
+      <div class="dialog-header"><button type="button" id="dialog-close" aria-label="예약 창 닫기"><span aria-hidden="true">×</span></button>
       </div>
       <h2 id="dialog-title">수업 예약</h2>
       <form>
-        <label>과정<select name="course"></select></label>
+        <select name="course" aria-label="과정" hidden></select> <!-- chosen by the button that opened the window -->
         <p id="booking-summary"></p>
-        <label>희망 날짜<input type="date" name="date" required /></label>
+        <fieldset class="calendar-field">
+          <legend>희망 날짜</legend>
+          <input type="hidden" name="date" />
+          <div class="calendar">
+            <div class="calendar-head">
+              <button type="button" class="calendar-prev" aria-label="이전 달">‹</button>
+              <strong aria-live="polite"></strong>
+              <button type="button" class="calendar-next" aria-label="다음 달">›</button>
+            </div>
+            <div class="calendar-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+            <div class="calendar-days"></div>
+          </div>
+        </fieldset>
         <p id="booking-day" role="status" hidden></p>
         <fieldset>
           <legend>시간대</legend>
@@ -117,8 +130,9 @@
         <a class="course-book" href="my.html">내 예약 확인</a>
       </div>
     </dialog>
-    <script src="js/menu.js?v=7" defer></script>
+    <script src="js/menu.js?v=13" defer></script>
     <script src="js/sentences.js?v=3" defer></script>
-    <script type="module" src="js/classes.js?v=pay-1"></script>
+    <script type="module" src="js/classes.js?v=cal-2"></script>
+    <script src="js/motion.js?v=23" defer></script>
   </body>
 </html>

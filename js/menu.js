@@ -15,7 +15,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close
 
 // The header takes the colour of whatever section is passing beneath it, and light text on dark ones.
 const siteHeader=document.querySelector('.site-header');
-const bands=[...document.querySelectorAll('.about-works,.about-start,.about-cta,#works,#story,#classes,#visit,#faq,.account,.site-footer')];
+const bands=[...document.querySelectorAll('.about-works,.about-start,.about-cta,#works,#story,#intro-story,#classes,#visit,#faq,.account,.site-footer')];
 function tintHeader(){
   const line=siteHeader.offsetHeight;
   const under=bands.findLast(band=>{const r=band.getBoundingClientRect();return r.top<=line&&r.bottom>line-1;});
@@ -42,3 +42,41 @@ tintHeader();
 // Focus rings are only for people moving with the keyboard: Tab turns them on, a tap or click turns them off.
 addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('by-keyboard');},true);
 addEventListener('pointerdown',()=>document.documentElement.classList.remove('by-keyboard'),true);
+
+// Windows leave the way they came, backwards: they sink, shrink and fade, then close.
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('dialog').forEach(dialog=>{
+  const close=dialog.close.bind(dialog);
+  dialog.close=value=>{
+    if(!dialog.open||still())return close(value);
+    if(dialog.classList.contains('is-closing'))return;
+    dialog.classList.add('is-closing');
+    setTimeout(()=>{dialog.classList.remove('is-closing');close(value);},180);
+  };
+  // Escape takes the same way out
+  dialog.addEventListener('cancel',e=>{if(!e.cancelable||still())return;e.preventDefault();dialog.close();});
+});
+
+// The X turns a quarter while the window leaves.
+document.addEventListener('click',e=>{
+  const button=e.target.closest?.('dialog .dialog-header button');
+  if(!button||!button.animate||still())return;
+  const turn=button.animate([{rotate:'0deg'},{rotate:'90deg'}],{duration:150,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>turn.cancel(),200);
+},true);
+
+// Every button swells a little, sinks, and only then does its work: the click is held back and sent again.
+const pressable='button,.hero-cta,.about-button,a.course-book,.class-more,.work-more,.visit-way,.about-more,.group-nav a,.hero-skip';
+const released=new WeakSet();
+addEventListener('click',e=>{
+  const button=e.target.closest?.(pressable);
+  // the X turns instead, and a week opens at once
+  if(!button||!button.animate||button.closest('.dialog-header,.week,.calendar'))return;
+  if(released.delete(button))return;
+  if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if(button.getAnimations().some(a=>a.id==='press'))return;
+  button.animate([{scale:1},{scale:1.08,offset:.4},{scale:.94,offset:.75},{scale:1}],{duration:200,easing:'ease-out',id:'press'})
+    .finished.then(()=>{released.add(button);button.click();released.delete(button);},()=>{});
+},true);

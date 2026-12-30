@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.js';
 import {createKilnStory,chapters,finishedChapter} from './kiln-story.js?v=copy-2';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
-import {showFilm} from './film.js?v=cta-1';
+import {showFilm} from './film.js?v=swap1cta-1';
 
 const $=s=>document.querySelector(s);
 const stage=$('#stage'), status=$('#load-status'), fallback=$('#fallback');

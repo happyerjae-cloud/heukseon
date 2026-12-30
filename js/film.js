@@ -12,7 +12,7 @@ export function showFilm(hero){
   film.setAttribute('aria-label','도자기가 만들어지는 과정 영상');
   film.innerHTML=`<video muted playsinline preload="${still?'none':'auto'}" poster="assets/video/intro-poster.jpg?v=1" src="assets/video/intro.mp4?v=1"></video>
     <div class="film-copy"><p class="film-stage"></p><h1></h1><p class="film-text"></p><a class="hero-cta" href="#classes">클래스 보기</a></div>
-    <div class="film-actions"><button type="button"></button><a href="#story">건너뛰기</a></div>`;
+    <div class="film-actions"><button type="button"></button><a href="#intro-story">건너뛰기</a></div>`;
   const video=film.querySelector('video'),button=film.querySelector('button');
   const stage=film.querySelector('.film-stage'),title=film.querySelector('h1'),text=film.querySelector('.film-text');
   let shown=-1;

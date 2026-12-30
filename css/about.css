@@ -1,34 +1,39 @@
 /* Brand story page (about.html). Colours, type and spacing come from style.css. */
 html body.about-page #main {
-  --about-pad: clamp(100px, 9vw, 140px);
   padding-top: var(--header-h);
   word-break: keep-all;
 }
 
-html body.about-page #main :is(h1, h2) {
+/* the story blocks are shown on the home page too, so their rules hang on the blocks, not on the page */
+:is(.about-page #main, #intro-story) {
+  --about-pad: clamp(100px, 9vw, 140px);
+  word-break: keep-all;
+}
+
+html body #main :is(.about-story, .about-works, .about-cta) :is(h1, h2) {
   font-family: "Chosun Centennial", "Noto Serif KR", serif;
   font-weight: 400;
   line-height: 1.4;
 }
 
-html body.about-page #main h1 {
+html body #main :is(.about-story, .about-works, .about-cta) h1 {
   margin: 0 0 20px;
   font-size: var(--fs-hero);
   line-height: 1.3;
 }
 
-html body.about-page #main h2 {
+html body #main :is(.about-story, .about-works, .about-cta) h2 {
   margin: 0 0 32px;
   font-size: var(--fs-section);
 }
 
-html body.about-page #main p {
+html body #main :is(.about-story, .about-works, .about-cta) p {
   margin: 0 0 20px;
   font-size: 1.6rem;
   line-height: 1.8;
 }
 
-html body.about-page #main figure {
+html body #main :is(.about-story, .about-works, .about-cta) figure {
   margin: 0;
 }
 
@@ -67,7 +72,7 @@ html body.about-page #main figure {
   padding: 0 var(--edge) 72px;
 }
 
-html body.about-page #main .about-hero p {
+html body #main .about-hero p {
   margin: 0;
 }
 
@@ -149,7 +154,7 @@ html body.about-page #main .about-hero p {
   object-fit: cover;
 }
 
-html body.about-page #main .about-values h3 {
+html body #main .about-values h3 {
   margin: 24px 0 8px;
   font-size: var(--fs-title);
 }
@@ -193,7 +198,7 @@ html.can-reveal .about-works figure.is-in {
   text-align: center;
 }
 
-html body.about-page #main .about-cta p {
+html body #main .about-cta p {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -237,7 +242,7 @@ html.can-reveal .about-hero p[data-reveal] {
 }
 
 @media (max-width: 800px) {
-  html body.about-page #main {
+  :is(.about-page #main, #intro-story) {
     --about-pad: 64px;
   }
 
@@ -272,12 +277,12 @@ html.can-reveal .about-hero p[data-reveal] {
 }
 
 /* The titles keep their line breaks on phones too. */
-html body.about-page #main :is(h1, h2) br {
+html body #main :is(.about-story, .about-works, .about-cta) :is(h1, h2) br {
   display: inline;
 }
 
 @media (max-width: 800px) {
-  html body.about-page #main .about-works figure {
+  html body #main .about-works figure {
     margin-inline: calc(-1 * var(--edge));
   }
 
@@ -290,7 +295,7 @@ html body.about-page #main :is(h1, h2) br {
 
 /* Between phone and desktop: smaller titles (never under 40px), three values still side by side. */
 @media (min-width: 801px) and (max-width: 1199px) {
-  html body.about-page #main h2 {
+  html body #main :is(.about-story, .about-works, .about-cta) h2 {
     font-size: max(4rem, 3.9vw);
   }
 }
@@ -304,7 +309,7 @@ html body.about-page #main :is(h1, h2) br {
     aspect-ratio: 1;
   }
 
-  html body.about-page #main .about-values h3 {
+  html body #main .about-values h3 {
     font-size: 1.8rem;
   }
 }
@@ -317,24 +322,87 @@ html body.about-page #main :is(h1, h2) br {
 }
 
 @media (max-width: 800px) {
-  html body.about-page #main .about-values br {
+  html body #main .about-values br {
     display: none;
   }
 }
 
 /* The one sentence the story ends on. */
-html body.about-page #main p.about-line {
+html body #main p.about-line {
   margin-top: 32px;
   font-size: 1.8rem;
   font-weight: 700;
 }
 
 /* Body text on this page, set closer. */
-html body.about-page #main p {
+html body #main :is(.about-story, .about-works, .about-cta) p {
   line-height: 1.4;
 }
 
 /* The finger and the spiral it draws both stay inside the frame. */
 .about-name .about-photo img {
   object-position: center 40%;
+}
+
+/* The page still needs its one main heading; the section below says it visually. */
+.page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On the story page the making section starts the page, not under a 3D intro. */
+html body.about-page #main #story {
+  margin-top: 0;
+  border-radius: 0;
+}
+
+/* On the home page the story blocks lie over the end of the intro. */
+#intro-story {
+  position: relative;
+  z-index: 5;
+  margin-top: -100svh;
+  background: var(--ivory);
+}
+
+html body.home .home-hero.no-3d ~ #intro-story {
+  margin-top: 0;
+}
+
+html body #main #intro-story > .about-hero {
+  height: 100svh;
+}
+
+/* the hero comes to rest just below the menu, so its words keep that much clear of the foot */
+html body #main #intro-story .about-hero-copy {
+  padding-bottom: calc(40px + var(--header-h));
+}
+
+html body #main #intro-story .about-hero h2 {
+  margin: 0 0 20px;
+  font-size: var(--fs-hero);
+  line-height: 1.3;
+}
+
+/* wide screens: each block fits one window */
+@media (min-width: 801px) {
+  html body #main #intro-story > .about-block {
+    min-height: calc(100svh - var(--header-h));
+    align-content: center;
+    padding-block: 48px;
+  }
+
+  html body #main #intro-story .about-name .about-photo img {
+    aspect-ratio: auto;
+    height: clamp(360px, calc(100svh - var(--header-h) - 96px), 640px);
+  }
+
+  html body #main #intro-story .about-values li img {
+    aspect-ratio: auto;
+    height: clamp(220px, calc(100svh - var(--header-h) - 350px), 520px);
+  }
 }

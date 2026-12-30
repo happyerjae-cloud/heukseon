@@ -1,0 +1,781 @@
+/* Small movements, shared by every page. The timings are the ones asked for.
+   js/motion.js adds what needs a script: title masks, folding answers, the fade on leaving a page. */
+
+/* 1. Menu: the underline is drawn from the left, 0.3s */
+html body .desktop-nav a {
+  position: relative;
+}
+
+html body .desktop-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .3s ease;
+}
+
+html body .desktop-nav a:is(:hover, :focus-visible, [aria-current="page"])::after {
+  transform: scaleX(1);
+}
+
+/* 2. Calls to action: the arrow steps 5px to the right, 0.3s */
+html body :is(.hero-cta, .about-button, a.course-book, .class-more, .work-more, .visit-way) {
+  column-gap: 0;
+}
+
+html body :is(.hero-cta, .about-button, a.course-book, .class-more, .work-more, .visit-way)::after {
+  content: "→" / "";
+  display: inline-block;
+  margin-left: 8px;
+  transition: translate .3s ease;
+}
+
+.about-more span {
+  display: inline-block;
+  transition: translate .3s ease;
+}
+
+html body :is(.hero-cta, .about-button, a.course-book, .class-more, .work-more, .visit-way):is(:hover, :focus-visible)::after,
+html body .about-more:is(:hover, :focus-visible) span {
+  translate: 5px 0;
+}
+
+/* 4. Class photographs: the picture grows inside its frame, 0.6s.
+   The clip takes back exactly what the scale adds, (1 - 1 / 1.06) / 2 on each side. */
+html body :is(.pick-card > img, .course-row > img) {
+  clip-path: inset(0);
+  transition: scale .6s ease, clip-path .6s ease;
+}
+
+@media (hover: hover) {
+  html body .pick-card:hover > img {
+    scale: 1.06;
+    clip-path: inset(2.83%);
+  }
+
+  /* class list: 1.05, so the clip is (1 - 1 / 1.05) / 2 */
+  html body .course-row:hover > img {
+    scale: 1.05;
+    clip-path: inset(2.38% round var(--radius));
+  }
+
+  html body.home.subpage .course-row:hover {
+    border-color: var(--deep);
+  }
+
+  html body.home.subpage .course-row:hover .class-button.is-primary::after {
+    translate: 4px 0;
+  }
+}
+
+/* Windows: only the X, square, so that it turns around its own middle */
+html body dialog .dialog-header {
+  justify-content: flex-end;
+}
+
+html body dialog .dialog-header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 2.8rem !important;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Windows rise from a little below, from faint to solid, quickly */
+@keyframes window-up {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+
+@keyframes window-dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes window-down {
+  to {
+    opacity: 0;
+    translate: 0 40px;
+    scale: .92;
+  }
+}
+
+@keyframes window-clear {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html body dialog[open].is-closing {
+    animation: window-down .18s ease-in forwards;
+    pointer-events: none;
+  }
+
+  html body dialog[open].is-closing::backdrop {
+    animation: window-clear .18s ease-in forwards;
+  }
+
+  html body dialog[open]:not(.is-closing) {
+    animation: window-up .22s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  html body dialog[open]:not(.is-closing)::backdrop {
+    animation: window-dim .22s ease;
+  }
+}
+
+/* Buttons keep their colour under the pointer: only arrows move */
+@media (hover: hover) {
+  /* the curriculum button had a dark fill of its own: an outlined button, so none */
+  html body.home.subpage #main #classes .course-foot .class-button:not(.is-primary):hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  /* buttons with an arrow: only the arrow moves, the button keeps its colour */
+  html body.home.subpage #main #classes .course-foot .class-button.is-primary:hover {
+    background: var(--deep);
+    border-color: var(--deep);
+  }
+
+  html body.home .row-nav:hover {
+    background: var(--ivory);
+    color: var(--ink);
+  }
+
+  html body.home .row-nav.is-next:hover {
+    padding-left: 8px;
+  }
+
+  html body.home .row-nav.is-prev:hover {
+    padding-right: 8px;
+  }
+}
+
+html body .row-nav {
+  transition: padding .2s ease;
+}
+
+/* The phone menu comes up the way the windows do; so do the previews over the works photograph */
+@media (prefers-reduced-motion: no-preference) {
+  html body .mobile-menu:not([hidden]) {
+    animation: window-up .22s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  html body .work-display .spot-preview {
+    translate: 0 24px;
+    transition: opacity .22s ease, visibility .22s, translate .22s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  html body .work-display .spot:is(:hover, :focus-visible) .spot-preview {
+    translate: none;
+  }
+}
+
+/* The class cards keep their place and size: only the picture, the border and the arrow answer. */
+html body.home.subpage .course-row {
+  transition: border-color .3s ease;
+}
+
+html body.home.subpage .course-row .class-button.is-primary {
+  column-gap: 0;
+}
+
+html body.home.subpage .course-row .class-button.is-primary::after {
+  content: "→" / "";
+  display: inline-block;
+  margin-left: 8px;
+  transition: translate .3s ease;
+}
+
+html body.home.subpage .course-row .class-button.is-primary:focus-visible::after {
+  translate: 4px 0;
+}
+
+/* 7. Making process: still frame, moving picture, pictures that melt into each other, a sliding stage line */
+.process-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+html body .process-frame > img.is-leaving-photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.process-tabs.has-marker {
+  position: relative;
+}
+
+.process-tabs.has-marker button[aria-selected] {
+  border-bottom-color: transparent;
+}
+
+.tab-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--olive);
+  pointer-events: none;
+  transition: translate .45s cubic-bezier(.4, 0, .2, 1), width .45s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* 8. Gallery: one piece lit from above while the others dim */
+.work-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s ease;
+  /* fades out well before the edges of the photograph, so no box ever shows */
+  -webkit-mask-image: radial-gradient(ellipse 50% 56% at 50% 54%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 56% at 50% 54%, #000 62%, transparent 100%);
+}
+
+.work-shade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse var(--fw, 20%) var(--fh, 30%) at var(--fx, 50%) var(--fy, 50%), transparent 55%, rgba(0, 0, 0, .62));
+}
+
+/* the pin light: a soft-edged cone falling from above, and the pool where it lands */
+.work-beam {
+  position: absolute;
+  left: var(--cx, 50%);
+  top: -24%;
+  width: var(--wide, 20%);
+  height: calc(var(--base, 70%) + 24%);
+  translate: -50% 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  filter: blur(5px);
+  opacity: 0;
+  clip-path: inset(0 -30% 100% -30%);
+  transition: opacity .3s ease, clip-path .5s ease;
+}
+
+.work-beam::before,
+.work-beam::after {
+  content: "";
+  position: absolute;
+}
+
+.work-beam::before {
+  inset: 0;
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, rgba(255, 236, 204, 0), rgba(255, 236, 204, .2) 22%, rgba(255, 236, 204, .26) 70%, rgba(255, 236, 204, .12));
+}
+
+.work-beam::after {
+  left: -4%;
+  right: -4%;
+  bottom: -18px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 232, 196, .55), transparent);
+}
+
+.work-display.is-focus > .work-beam {
+  opacity: 1;
+  clip-path: inset(0 -30% -30% -30%);
+}
+
+.work-display.is-focus > .work-shade {
+  opacity: 1;
+}
+
+/* 9. Studio: the room covers the screen and moves more slowly than the page */
+html body.home:not(.subpage) #main #visit.visit-full.is-pinned {
+  display: block;
+  min-height: 0;
+  height: calc(100svh - var(--header-h));
+  padding: 0;
+  background: #bba78f;
+}
+
+.visit-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: var(--edge);
+  height: calc(100svh - var(--header-h));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.visit-stage::before,
+.visit-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+
+.visit-stage::before {
+  inset: -160px 0;
+  background: url("../img/web/ourshop_bg3.jpg") left center / cover no-repeat;
+  translate: 0 var(--drift, 0px);
+}
+
+html body.home:not(.subpage) #main #visit.is-pinned .visit-copy {
+  width: min(100%, 460px);
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  color: #2b2620;
+  word-break: keep-all;
+}
+
+html body.home:not(.subpage) #main #visit.visit-full.is-pinned .visit-way {
+  align-self: flex-start;
+  margin-inline: 0;
+  text-decoration: none;
+}
+
+/* phones: a tall picture of the same room, everything centred, the words on its bare wall */
+@media (max-width: 800px) {
+  .visit-stage {
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 6svh;
+  }
+
+  .visit-stage::before {
+    inset: -60px 0;
+    background-image: url("../img/web/ourshop_bg4.jpg");
+    background-position: center;
+    translate: 0 calc(var(--drift, 0px) * .4);
+  }
+
+  html body.home:not(.subpage) #main #visit.is-pinned .visit-copy {
+    width: 240px;
+    text-align: left;
+  }
+}
+
+/* 11. Story hero on the home page: two title lines rise out of their own masks, the sentence follows 0.2s later */
+.rise-lines > span {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .06em;
+}
+
+.rise-lines > span > span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #intro-story .about-hero > img.hero-slow {
+    translate: 0 var(--slow, 0px);
+  }
+
+  #intro-story .about-hero-copy {
+    translate: 0 var(--ahead, 0px);
+  }
+
+  .rise-lines > span > span {
+    transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .rise-lines > span:nth-child(2) > span {
+    transition-delay: .1s;
+  }
+
+  .rise-lines + p {
+    transition: opacity .6s ease .2s, translate .6s ease .2s;
+  }
+
+  .rise-lines.is-waiting:not(.is-shown) > span > span {
+    transform: translateY(110%);
+  }
+
+  .rise-lines.is-waiting:not(.is-shown) + p {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+/* 12. Home page: pictures and words come up from below, each after its own short wait (--wait) */
+@media (prefers-reduced-motion: no-preference) {
+  html body #main .rise {
+    opacity: 0;
+    translate: 0 48px;
+  }
+
+  html body #main .rise.is-shown {
+    transition: opacity .7s ease var(--wait, 0s), translate .7s cubic-bezier(.2, .7, .2, 1) var(--wait, 0s);
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html body .process-frame > img {
+    scale: 1.12;
+    translate: 0 var(--inner, 0%);
+  }
+
+  /* the frame opens upwards the first time (js/motion.js adds is-waiting, then is-shown) */
+  .process-frame {
+    transition: clip-path .5s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .process-frame.is-waiting {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  .process-frame.is-waiting.is-shown {
+    clip-path: inset(0);
+  }
+
+  .rise-words .sentence {
+    display: block;
+    transform: translateY(100%);
+    clip-path: inset(-100% -2% 100% -2%);
+    transition: transform .5s cubic-bezier(.2, .7, .2, 1), clip-path .5s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: calc(var(--order) * .06s);
+  }
+
+  .rise-words.is-shown .sentence {
+    transform: none;
+    clip-path: inset(-10% -2% -10% -2%);
+  }
+
+  /* 3. Section titles rise into view from behind a mask, 0.5s.
+     The clip moves against the shift, so the window it shows stays where the title belongs. */
+  .title-mask {
+    transform: translateY(100%);
+    clip-path: inset(-100% -5% 100% -5%);
+    transition: transform .5s cubic-bezier(.2, .7, .2, 1), clip-path .5s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .title-mask.is-shown {
+    transform: none;
+    clip-path: inset(-10% -5% -10% -5%);
+  }
+
+  /* 6. Between pages: an ivory veil, 0.25s going and 0.25s arriving */
+  html::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--ivory, #f6f5f0);
+    opacity: 0;
+    pointer-events: none;
+    animation: page-arrive .25s ease;
+  }
+
+  html.is-leaving::after {
+    animation: page-leave .25s ease forwards;
+  }
+}
+
+@keyframes page-arrive {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes page-leave {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .desktop-nav a::after,
+  html body :is(.hero-cta, .about-button, a.course-book, .class-more, .work-more, .visit-way)::after,
+  .about-more span,
+  html body :is(.pick-card > img, .course-row > img),
+  html body.home.subpage .course-row,
+  html body.home.subpage .course-row .class-button.is-primary::after {
+    transition: none;
+  }
+}
+
+/* The held making section (js/motion.js): until it is held, the added wrapper takes no part in the layout */
+.story-stage {
+  display: contents;
+}
+
+.story-stop {
+  display: none;
+}
+
+/* 10. Home page on wide screens: each section fills a screen. Scrolling itself is left to the browser. */
+@media (min-width: 801px) {
+  html body.home #main #story,
+  html body.home:not(.subpage) #main :is(#classes, #faq) {
+    min-height: calc(100svh - var(--header-h));
+    align-content: center;
+    padding-block: 48px 40px;
+  }
+
+  html body.home #main :is(#story, #classes) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* the intro lies a whole window deep under this section, so it must not be any shorter */
+  html body.home #main #story {
+    min-height: 100svh;
+    padding-bottom: calc(40px + var(--header-h));
+  }
+
+  /* pictures give up height so that a section fits the window */
+  html body.home #main #story .process-photo img {
+    height: clamp(300px, calc(100svh - var(--header-h) - 312px), 560px);
+  }
+
+  html body.home:not(.subpage) #main #classes .pick-card > img {
+    aspect-ratio: auto;
+    height: clamp(180px, calc(100svh - var(--header-h) - 530px), 360px);
+  }
+}
+
+
+/* Held: one screen for the section and 30svh of scrolling for each of the five stages.
+   This comes after the rules above on purpose: it replaces their heights and spacing for #story. */
+html body.home #main #story.is-held {
+  display: block;
+  align-content: normal;
+  position: relative;
+  height: calc(100svh - var(--header-h) + 4 * 30svh);
+  min-height: 100svh;
+  padding-block: 0;
+}
+
+html body.home #main #story.is-held > .story-stage {
+  position: sticky;
+  top: var(--header-h);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: calc(100svh - var(--header-h));
+}
+
+#story.is-held > .story-stop {
+  display: block;
+  position: absolute;
+  top: calc(var(--i) * 30svh);
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* Booking window: the date is picked straight from a month */
+#booking-dialog select[hidden] {
+  display: none;
+}
+
+html body #booking-dialog .calendar {
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.6rem;
+}
+
+html body #booking-dialog .calendar button {
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+html body #booking-dialog .calendar-head button {
+  width: 44px;
+  font-size: 2.4rem;
+}
+
+.calendar-week,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.calendar-week {
+  padding-block: 4px;
+  font-size: 1.4rem;
+  color: var(--olive);
+}
+
+html body #booking-dialog .calendar button[aria-pressed="true"] {
+  background: var(--deep);
+  color: #fff;
+}
+
+html body #booking-dialog .calendar button:disabled {
+  color: var(--ink);
+  opacity: .28;
+  cursor: default;
+}
+
+/* Folding rows on the visit and reservation pages look like the questions on the home page */
+html body #main .my-way {
+  border-bottom: 0;
+}
+
+html body #main .my-way:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+html body #main .my-way + .my-way {
+  margin-top: 0;
+}
+
+html body #main .place-ask > .my-way:first-child {
+  margin-top: 0;
+}
+
+html body #main .my-way summary {
+  gap: 20px;
+  min-height: 0;
+  padding: 24px 0;
+  font-size: 1.8rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+html body #main .my-way summary span::before,
+html body #main .my-way[open] summary span::before {
+  content: "＋";
+}
+
+html body #main .my-way summary span {
+  display: inline-block;
+  transition: rotate .35s ease;
+}
+
+html body #main .my-way[open] summary span {
+  rotate: 45deg;
+}
+
+html body #main .my-way-body {
+  padding: 0 0 20px;
+}
+
+html body #main .my-way-body > p:not(.note) {
+  margin: 0;
+  padding-right: 25px;
+  font-size: 1.8rem;
+  line-height: 1.4;
+  color: var(--olive);
+}
+
+@media (max-width: 800px) {
+  html body #main .my-way summary,
+  html body #main .my-way-body > p:not(.note) {
+    font-size: 1.6rem;
+  }
+}
+
+/* Works page: the pieces travel further and a little slower, so the rise is plain to see */
+@media (prefers-reduced-motion: no-preference) {
+  html body #main .work-gallery > .work-crop.rise {
+    translate: 0 120px;
+  }
+
+  html body #main .work-gallery > .work-crop.rise.is-shown {
+    transition: opacity .9s ease var(--wait, 0s), translate .9s cubic-bezier(.2, .7, .2, 1) var(--wait, 0s);
+    translate: none;
+  }
+}
+
+/* Visit page: the photograph and the map travel further and a little slower */
+@media (prefers-reduced-motion: no-preference) {
+  html body #main .rise.rise-far {
+    translate: 0 120px;
+  }
+
+  html body #main .rise.rise-far.is-shown {
+    transition: opacity 1s ease var(--wait, 0s), translate 1s cubic-bezier(.2, .7, .2, 1) var(--wait, 0s);
+    translate: none;
+  }
+}
+
+/* Visit page: the studio picture is shown close up, on the table by the window */
+.place-photo {
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+html body .place-photo img {
+  object-position: 75% 60%;
+  scale: 1.35;
+  transform-origin: 100% 65%; /* the bare wall on the left stays outside the frame */
+}
+
+/* Curriculum window: the lines that introduce the class are set closer */
+html body #detail-dialog .detail-body > p {
+  line-height: 1.4;
+}
+
+html body #detail-dialog .detail-body > h2 {
+  margin-bottom: 28px;
+}
+
+/* the works line belongs to the introduction above it */
+html body #detail-dialog .detail-body > p:has(+ .detail-works) {
+  margin-bottom: 0;
+}
+
+html body #detail-dialog .detail-body > p.detail-works {
+  margin-top: 4px;
+}
+
+/* Curriculum window: the small headings stand clearly above the text under them */
+html body #detail-dialog .detail-body h3 {
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  html body #detail-dialog .detail-body h3 {
+    font-size: 2rem;
+  }
+}
+
+/* Class cards: a little air between the class's name and its description */
+html body.home.subpage main #classes .course-body h3 {
+  margin-bottom: 4px;
+}
+
+html body.home.subpage .course-row .course-body > p {
+  line-height: 1.5;
+}
+
+/* Main page class cards, spaced like the class list: the description keeps closer to the name than the level does */
+html body.home #main #classes .pick-card > h3 {
+  margin: 12px 0 2px;
+}

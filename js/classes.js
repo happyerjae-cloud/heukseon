@@ -49,6 +49,26 @@ const detail = document.querySelector('#detail-dialog');
 const detailBody = detail.querySelector('.detail-body');
 let opener = null;
 
+// A week folds open and shut like the questions on the home page: height and opacity together.
+function fold(button, content) {
+  const open = button.getAttribute('aria-expanded') !== 'true';
+  button.setAttribute('aria-expanded', String(open));
+  if (!content.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { content.hidden = !open; return; }
+  const from = content.hidden ? 0 : content.offsetHeight; // part way if it is still moving
+  content.getAnimations().forEach((a) => a.cancel());
+  content.hidden = false;
+  const full = content.offsetHeight;
+  content.style.overflow = 'hidden';
+  const move = content.animate(
+    [{ height: `${from}px`, opacity: from / full || 0 }, { height: `${open ? full : 0}px`, opacity: open ? 1 : 0 }],
+    { duration: 300, easing: 'ease', fill: 'forwards' });
+  move.onfinish = () => {
+    content.hidden = !open;
+    content.style.overflow = '';
+    move.cancel();
+  };
+}
+
 // Each week opens and closes on its own; only the first starts open.
 function weeks(c) {
   return el('div', { className: 'course-weeks' }, ...c.sessions.map(([title, body], i) => {
@@ -56,10 +76,7 @@ function weeks(c) {
     const button = el('button', { type: 'button' }, el('span', { textContent: title }), el('i', { ariaHidden: 'true' }));
     button.setAttribute('aria-expanded', String(i === 0));
     button.setAttribute('aria-controls', content.id);
-    button.addEventListener('click', () => {
-      content.hidden = !content.hidden;
-      button.setAttribute('aria-expanded', String(!content.hidden));
-    });
+    button.addEventListener('click', () => fold(button, content));
     return el('div', { className: 'week' }, el('h4', {}, button), content);
   }));
 }
@@ -102,7 +119,7 @@ choice.replaceChildren(...groups.map((group) => el('optgroup', { label: group.ti
   ...inGroup(group.id).map((c) => el('option', { value: c.id, textContent: `${c.level} · ${c.name}` })))));
 const describe = () => {
   const c = byId(choice.value);
-  summary.textContent = `${c.period} · 회당 ${c.time} · 정원 ${c.size} · 가상 수강료 ${c.fee}`;
+  summary.replaceChildren(el('strong', { textContent: `${c.level} · ${c.name}` }), el('br'), `${c.period} · 회당 ${c.time} · 정원 ${c.size} · 가상 수강료 ${c.fee}`);
 };
 choice.addEventListener('change', describe);
 
@@ -150,10 +167,53 @@ function fillPeople() {
     ? `남은 자리 ${left}${unit} / 정원 ${c.size}`
     : `정원 ${c.size} · 날짜와 시간을 고르면 남은 자리를 알려드립니다.`;
 }
+// ---- the month on show; past days and Mondays (closed) cannot be chosen ----
+const calendar = form.querySelector('.calendar');
+const [monthBack, monthOn] = ['.calendar-prev', '.calendar-next'].map((name) => calendar.querySelector(name));
+const days = calendar.querySelector('.calendar-days');
+let month = new Date();
+const isoOf = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+function drawCalendar() {
+  const year = month.getFullYear();
+  const at = month.getMonth();
+  const first = today();
+  calendar.querySelector('strong').textContent = `${year}년 ${at + 1}월`;
+  monthBack.disabled = isoOf(new Date(year, at, 1)) <= first;
+  days.replaceChildren(
+    ...Array.from({ length: new Date(year, at, 1).getDay() }, () => el('span')),
+    ...Array.from({ length: new Date(year, at + 1, 0).getDate() }, (_, i) => {
+      const date = new Date(year, at, i + 1);
+      const value = isoOf(date);
+      const monday = date.getDay() === 1;
+      const day = el('button', { type: 'button', textContent: i + 1, disabled: value < first || monday });
+      day.setAttribute('aria-label', `${dayLabel(value)}${monday ? ' 휴무' : ''}`);
+      day.setAttribute('aria-pressed', String(value === form.elements.date.value));
+      day.addEventListener('click', () => {
+        form.elements.date.value = value;
+        result.textContent = '';
+        for (const other of days.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === day));
+        fillPeople();
+      });
+      return day;
+    }));
+}
+const turnMonth = (way) => { month = new Date(month.getFullYear(), month.getMonth() + way, 1); drawCalendar(); };
+monthBack.addEventListener('click', () => turnMonth(-1));
+monthOn.addEventListener('click', () => turnMonth(1));
+
 function openBooking(id, from) {
+  // log in first; the chosen class is kept and the window opens on the way back
+  if (!currentUser()) {
+    sessionStorage.setItem('heukseon:pending', JSON.stringify({ course: id, date: '', time: '' }));
+    location.assign('account.html?next=book');
+    return;
+  }
   bookingOpener = from;
   form.reset();
-  form.elements.date.min = today();
+  form.elements.date.value = ''; // reset() leaves hidden fields as they are
+  month = new Date();
+  month.setDate(1);
+  drawCalendar();
   choice.value = id;
   describe();
   people.replaceChildren();
@@ -172,6 +232,10 @@ form.addEventListener('submit', (e) => {
     // keep the choice while the visitor logs in
     sessionStorage.setItem('heukseon:pending', JSON.stringify(wantedSlot));
     location.assign('account.html?next=book');
+    return;
+  }
+  if (!wantedSlot.date) {
+    result.textContent = '희망 날짜를 골라 주세요.';
     return;
   }
   if (reservations().some((r) => r.course === wantedSlot.course && r.date === wantedSlot.date && r.time === wantedSlot.time)) {
@@ -194,8 +258,6 @@ form.addEventListener('submit', (e) => {
   done.hidden = false;
   booking.scrollTop = 0;
 });
-// the whole field opens the calendar, not only its small icon
-form.elements.date.addEventListener('click', () => form.elements.date.showPicker?.());
 form.addEventListener('change', (e) => {
   result.textContent = '';
   if (e.target !== people) fillPeople();
@@ -210,6 +272,8 @@ if (pending && currentUser() && new URLSearchParams(location.search).has('resume
   const slot = JSON.parse(pending);
   openBooking(slot.course, null);
   form.elements.date.value = slot.date;
+  if (slot.date) month = new Date(`${slot.date.slice(0, 7)}-01T00:00`);
+  drawCalendar();
   form.elements.time.value = slot.time;
   fillPeople();
   if (slot.people && Number(slot.people) <= people.options.length) people.value = slot.people;
