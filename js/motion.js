@@ -125,7 +125,9 @@
       ['.my-wrap > details', .15, 0],
     ].forEach(([what, first, step]) => {
       main.querySelectorAll(what).forEach((part, i) => {
-        const wait = first + step * Math.min(i, 5);
+        // on a phone the three values are stacked and reached one by one, so none of them has a turn to wait for
+        const stacked = what === '.about-values li' && matchMedia('(max-width: 800px)').matches;
+        const wait = stacked ? 0 : first + step * Math.min(i, 5);
         part.closest('[data-reveal]')?.removeAttribute('data-reveal'); // the page's own fade would double up
         part.style.setProperty('--wait', `${wait}s`);
         part.classList.add('rise');
