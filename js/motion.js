@@ -94,7 +94,7 @@
     [
       ['.about-name figure', 0, 0],
       ['.about-name .about-text > p', .3, .12],
-      ['.about-values li', .15, .22],
+      ['.about-values li', .15, .5],
       ['#classes .class-head > p, #classes .section-heading > p', .15, 0],
       ['#classes .pick-card', .25, .14],
       ['#classes .class-more', .7, 0],
