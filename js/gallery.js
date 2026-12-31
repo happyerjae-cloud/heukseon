@@ -8,6 +8,15 @@
     const j = Math.floor(Math.random() * (i + 1));
     [items[i], items[j]] = [items[j], items[i]];
   }
+  // the pieces with a turning film (js/works.js) stay near the top, mixed at random with three others
+  const filmed = (item) => /object(04|08|14)\./.test(item.getAttribute('href'));
+  const others = items.filter((item) => !filmed(item));
+  const upper = [...items.filter(filmed), ...others.splice(0, 3)];
+  for (let i = upper.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [upper[i], upper[j]] = [upper[j], upper[i]];
+  }
+  items.splice(0, items.length, ...upper, ...others);
   // drawn once, so resizing the window does not reshuffle the wall
   const dice = items.map((item, i) => ({ size: i % 3 === 0 ? between(.75, 1) : between(0, .65), side: Math.random(), pick: Math.random(), gap: Math.random() }));
   items.forEach((item) => wall.append(item));

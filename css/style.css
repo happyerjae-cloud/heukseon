@@ -5408,15 +5408,10 @@ html body.home.subpage main#main #classes .group-nav a {
   }
 }
 
-/* Class page on wide screens: pictures a fifth larger, and the whole column narrower so the words do not stretch. */
+/* Class page on wide screens: the picture takes its share of the full width, so the words do not stretch. */
 @media (min-width: 901px) {
-  html body.home.subpage main#main #classes .class-wrap {
-    max-width: 1104px;
-    margin-inline: auto;
-  }
-
   html body.home.subpage main#main #classes .course-row {
-    grid-template-columns: min(384px, 40%) minmax(0, 1fr);
+    grid-template-columns: min(480px, 40%) minmax(0, 1fr);
   }
 }
 
@@ -5437,4 +5432,102 @@ html body.home.subpage main#main #classes .course-body h3 .course-kind {
   html body.home.subpage main#main #classes .course-body h3 .course-kind {
     font-size: 2.8rem;
   }
+}
+
+/* My bookings is as wide as the other pages. */
+html body main#main .account .my-wrap {
+  width: 100%;
+  max-width: 1440px;
+}
+
+/* Class page pictures: the clay and glaze colours a little stronger. */
+html body.home.subpage main#main #classes .course-row > img {
+  filter: saturate(1.05) contrast(1.08);
+}
+
+/* Class cards: more room above the title, and the fee on its own line over the buttons. */
+html body.home.subpage main#main #classes .course-body h3 {
+  padding-top: 32px;
+}
+
+html body.home.subpage main#main #classes .course-body .course-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 16px;
+}
+
+html body.home.subpage main#main #classes .course-foot .course-fee {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  html body.home.subpage main#main #classes .course-body h3 {
+    padding-top: 12px;
+  }
+}
+
+/* Class cards sit on a light grey rather than the warm ivory. */
+html body.home.subpage main#main #classes .course-row {
+  background: #f3f3f3;
+  border-color: #e7e7e7;
+}
+
+/* Class cards: the buttons sit at the right, the fee stays on the line above them. */
+html body.home.subpage main#main #classes .course-body .course-foot {
+  justify-content: flex-end;
+}
+
+/* Windows are a neutral light grey: the warm tints inside them are swapped as well. */
+html body dialog {
+  --ivory: #f5f5f5;
+  --paper: #f5f5f5;
+  --beige: #e9e9e9;
+  background: #f5f5f5;
+}
+
+/* Works window: the film of a piece turning (js/works.js). Wide films keep their shape; the tall one sits in a square. */
+#work-dialog > video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
+  border-radius: var(--radius);
+}
+
+#work-dialog > video.is-tall {
+  aspect-ratio: 1;
+}
+
+#work-dialog > video[hidden] {
+  display: none;
+}
+
+/* The window for one piece is charcoal, with light words. */
+html body dialog#work-dialog {
+  background: #2b2b2d;
+  border-color: #ffffff1f;
+  color: #f2f2f2;
+}
+
+html body dialog#work-dialog :is(.dialog-header, .dialog-header button, h2, dd) {
+  background: transparent;
+  color: #f2f2f2;
+}
+
+html body dialog#work-dialog .dialog-header {
+  background: #2b2b2d;
+}
+
+html body.home dialog#work-dialog .work-facts dt {
+  color: #b4b4b6;
+}
+
+/* no black bars beside the tall film */
+html body dialog#work-dialog > video.is-tall {
+  background: transparent;
 }

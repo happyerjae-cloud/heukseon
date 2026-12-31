@@ -24,8 +24,34 @@ pots.forEach(spot=>spot.addEventListener('click',e=>{
   large.src=spot.getAttribute('href');large.alt=picture.alt;
   workDialog.querySelector('h2').textContent=spot.dataset.name;
   workDialog.querySelector('.work-facts')?.remove();workDialog.append(facts(spot));
+  playTurn(spot,large);
   workOpener=spot;workDialog.showModal();
 }));
+// pieces with a film of themselves turning show it in place of the photograph
+const turning={'04':'is-tall','08':'','14':''};
+let film=null;
+function playTurn(spot,photograph){
+  const number=spot.getAttribute('href').match(/object(\d+)\.jpg/)?.[1];
+  const has=number in turning;
+  photograph.style.display=has?'none':'';
+  if(film){film.pause();film.hidden=true;}
+  if(!has)return;
+  if(!film){
+    film=Object.assign(document.createElement('video'),{muted:true,loop:true,playsInline:true});
+    photograph.after(film);
+    // a film that cannot be loaded gives the window back to the photograph
+    film.addEventListener('error',()=>{film.hidden=true;photograph.style.display='';});
+  }
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  film.className=turning[number];
+  film.setAttribute('aria-label',`${spot.dataset.name}을 돌려 보는 영상`);
+  film.controls=still;
+  film.poster=spot.getAttribute('href');
+  film.src=`img/web/object${number}_around.mp4`;
+  film.hidden=false;
+  if(!still)film.play().catch(()=>{film.controls=true;});
+}
+workDialog.addEventListener('close',()=>film?.pause());
 workDialog.querySelector('button').addEventListener('click',()=>workDialog.close());
 // only a tap outside the window closes it; its own margin also reports the dialog as the target
 workDialog.addEventListener('click',e=>{

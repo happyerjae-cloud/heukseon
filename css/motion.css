@@ -824,65 +824,87 @@ html body.home:not(.subpage) #main #classes {
   }
 }
 
-/* The studio opens with the one-line pot: drawn on a plain veil over the photograph, which then
-   clears. Without motion (no .is-waiting) there is no veil at all. */
-.signature-line {
-  display: none;
+
+/* The studio through a day (js/motion.js): each picture fades in over the one before it, and the
+   last one fades out to uncover the dawn again. */
+.visit-stage:has(> .studio-hours)::before {
+  content: none;
 }
 
-.signature-line.is-waiting {
+.studio-hours {
+  position: absolute;
+  inset: -60px 0;
+  z-index: -1;
+  translate: 0 calc(var(--drift, 0px) * .4);
+}
+
+.studio-hours > span {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 var(--edge);
-  background: var(--ivory);
-  pointer-events: none;
-}
-
-.signature-line.is-shown {
+  background: 60% center / cover no-repeat;
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 2s ease 3.4s, visibility 0s 5.4s;
+  transition: opacity 1.5s ease;
 }
 
-.signature-line svg {
-  width: min(720px, 100%);
-  height: auto;
-  overflow: visible;
-}
-
-.signature-line path {
-  fill: none;
-  stroke: #7b8650;
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-}
-
-.signature-line.is-shown path {
-  stroke-dashoffset: 0;
+.studio-hours > span:first-child,
+.studio-hours > span.is-on {
   opacity: 1;
-  transition: stroke-dashoffset 3.2s cubic-bezier(.4, .1, .4, 1), opacity .3s ease;
 }
 
+#visit.is-pinned .visit-copy :is(h2, p, a) {
+  transition: color 2s ease;
+}
+
+/* dawn, sunset and evening are dim: the words turn light */
+html body.home:not(.subpage) #main #visit.visit-full.is-pinned:is([data-hour="1"], [data-hour="3"], [data-hour="4"]) :is(h2, p, p.note, .visit-way) {
+  color: #f7f1e8;
+}
+
+/* phones: the room stands in the lower part and melts upward into that hour's wall colour */
 @media (max-width: 800px) {
-  .signature-line path {
-    stroke-width: 5;
+  #visit.is-pinned .visit-stage { background: #6d6766; transition: background-color 2s ease; }
+  #visit.is-pinned[data-hour="2"] .visit-stage { background: #c3b4a3; }
+  #visit.is-pinned[data-hour="3"] .visit-stage { background: #765541; }
+  #visit.is-pinned[data-hour="4"] .visit-stage { background: #584434; }
+
+  .studio-hours {
+    inset: 32% 0 0;
+    translate: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 28%);
+    mask-image: linear-gradient(transparent, #000 28%);
+  }
+
+  .studio-hours > span {
+    background-position: 58% center;
   }
 }
 
-/* The room comes through grey, then warms to its own brown. */
-.visit-stage:has(> .signature-line.is-waiting)::before {
-  filter: grayscale(1);
+/* narrower screens: show a little more of the wall, so the words stay off the window */
+@media (min-width: 801px) and (max-width: 1200px) {
+  .studio-hours > span {
+    background-position: 55% center;
+  }
 }
 
-.visit-stage:has(> .signature-line.is-shown)::before {
-  filter: grayscale(0);
-  transition: filter 2.6s ease 4.6s;
+/* phones: the words stay up on the plain wall, above the picture */
+@media (max-width: 800px) {
+  html body.home:not(.subpage) #main #visit.is-pinned .visit-copy {
+    align-self: flex-start;
+  }
+}
+
+/* the window now comes behind the words: a soft shade on the left keeps them readable */
+@media (min-width: 801px) {
+  .studio-hours::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(30, 24, 20, .55), rgba(30, 24, 20, .3) 26%, transparent 46%);
+    transition: opacity 1.5s ease;
+  }
+
+  /* noon has dark words, so its shade is a pale one */
+  #visit[data-hour="2"] .studio-hours::after {
+    background: linear-gradient(90deg, rgba(225, 211, 195, .85), rgba(225, 211, 195, .6) 26%, transparent 46%);
+  }
 }

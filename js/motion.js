@@ -136,15 +136,32 @@
     main.querySelector('.about-name figure')?.classList.add('rise-left');
   }
 
-  // ---- the studio opens with the signature line: drawn on a plain veil, which then clears ----
-  const signature = main.querySelector('.signature-line');
-  if (signature) {
-    signature.classList.add('is-waiting');
+  // ---- the studio goes through a day: dawn, noon, sunset and evening fade into one another ----
+  if (studio) {
+    const hours = Object.assign(document.createElement('div'), { className: 'studio-hours', ariaHidden: 'true' });
+    const frames = [1, 2, 3, 4].map(() => document.createElement('span'));
+    hours.append(...frames);
+    studio.querySelector('.visit-stage').prepend(hours);
+    let now = 0;
+    let clock = 0;
+    const show = (next) => {
+      now = next;
+      frames.forEach((frame, i) => frame.classList.toggle('is-on', i <= now));
+      studio.dataset.hour = now + 1;
+    };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    show(still ? 1 : 0);
+    // the pictures are fetched only once the section is near
     new IntersectionObserver((entries, watch) => {
-      if (!entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.bottom < 0)) return;
-      signature.classList.add('is-shown');
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      frames.forEach((frame, i) => { frame.style.backgroundImage = `url("img/web/studio-hour-${i + 1}.jpg")`; });
       watch.disconnect();
-    }, { threshold: .6 }).observe(signature);
+    }, { rootMargin: '100%' }).observe(studio);
+    // the day starts over from dawn each time the room comes into view
+    if (!still) new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !clock) clock = setInterval(() => show((now + 1) % 4), 3000);
+      if (!entry.isIntersecting) { clearInterval(clock); clock = 0; show(0); }
+    }, { threshold: .3 }).observe(studio);
   }
 
   // ---- works page: each piece comes up from below once the scroll has brought it well into view ----
