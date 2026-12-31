@@ -5311,3 +5311,130 @@ html body .account .booking-item .booking-buttons .booking-pay {
   background: var(--deep);
   color: #fff;
 }
+
+/* One key word in a title takes the house olive. */
+h2 em.key {
+  font-style: normal;
+  color: #7b8650;
+}
+
+/* Home works: a square glass beside the pot shows the part under the pointer larger (js/works.js). */
+.work-lens {
+  position: absolute;
+  z-index: 4;
+  width: clamp(200px, 26%, 280px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: var(--radius);
+  background: #000 no-repeat;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility .2s;
+}
+
+.work-lens.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.work-lens span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 24px 12px 10px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(transparent, rgba(0, 0, 0, .85));
+  color: #f2e9da;
+  font-size: 1.4rem;
+}
+
+.work-lens span:empty {
+  display: none;
+}
+
+.work-display.has-lens {
+  cursor: crosshair;
+}
+
+/* the glass takes the place of the hover card; keyboard focus still opens the card */
+html body.home #main .work-display.has-lens .spot:hover:not(:focus-visible) .spot-preview {
+  display: none;
+}
+
+.work-display.is-looking .spot-mark {
+  opacity: 0;
+}
+
+/* the part of the pot the glass is showing: only an outline, so the light stays whole */
+.work-mark {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, .55);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.work-mark.is-on {
+  opacity: 1;
+}
+
+/* Accordion titles are bold everywhere: questions, the way to the studio, the curriculum weeks. */
+html body #main:not(#_) :is(.faq-list, .my-way) summary,
+html body #detail-dialog .week button {
+  font-weight: 700;
+}
+
+html body #main .faq-list summary span {
+  font-weight: 400;
+}
+
+/* Class page: the three group names, on the jump buttons and above each list, a size up. */
+html body.home.subpage main#main #classes .course-group > h2 {
+  font-size: 3.2rem;
+}
+
+html body.home.subpage main#main #classes .group-nav a {
+  font-size: 1.8rem;
+}
+
+@media (max-width: 800px) {
+  html body.home.subpage main#main #classes .course-group > h2 {
+    font-size: 2.8rem;
+  }
+
+  html body.home.subpage main#main #classes .group-nav a {
+    font-size: 1.6rem;
+  }
+}
+
+/* Class page on wide screens: pictures a fifth larger, and the whole column narrower so the words do not stretch. */
+@media (min-width: 901px) {
+  html body.home.subpage main#main #classes .class-wrap {
+    max-width: 1104px;
+    margin-inline: auto;
+  }
+
+  html body.home.subpage main#main #classes .course-row {
+    grid-template-columns: min(384px, 40%) minmax(0, 1fr);
+  }
+}
+
+/* Class cards: the title a size up, and set a little lower. */
+html body.home.subpage main#main #classes .course-body h3 {
+  padding-top: 16px;
+}
+
+html body.home.subpage main#main #classes .course-body h3 .course-kind {
+  font-size: 3.2rem;
+}
+
+@media (max-width: 800px) {
+  html body.home.subpage main#main #classes .course-body h3 {
+    padding-top: 4px;
+  }
+
+  html body.home.subpage main#main #classes .course-body h3 .course-kind {
+    font-size: 2.8rem;
+  }
+}

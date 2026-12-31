@@ -406,3 +406,86 @@ html body #main #intro-story .about-hero h2 {
     height: clamp(220px, calc(100svh - var(--header-h) - 350px), 520px);
   }
 }
+
+/* The name story keeps one distance from the picture above on every screen, instead of filling a window. */
+@media (min-width: 801px) {
+  html body #main #intro-story > .about-name {
+    min-height: 0;
+    padding-block: 96px;
+  }
+}
+
+/* The three values are hung unevenly on wide screens: one large and tall, one set low, one square between. */
+@media (min-width: 801px) {
+  html body #main #intro-story > .about-values {
+    min-height: 0;
+    padding-block: 96px;
+  }
+
+  html body #main #intro-story .about-values ul {
+    grid-template-columns: minmax(0, 40fr) minmax(0, 27fr) minmax(0, 33fr);
+    align-items: start;
+    column-gap: clamp(24px, 4vw, 64px);
+  }
+
+  html body #main #intro-story .about-values li img {
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  html body #main #intro-story .about-values li:nth-child(2) {
+    margin-top: 160px;
+  }
+
+  html body #main #intro-story .about-values li:nth-child(2) img {
+    aspect-ratio: 3 / 4;
+  }
+
+  html body #main #intro-story .about-values li:nth-child(3) {
+    margin-top: 64px;
+  }
+
+  html body #main #intro-story .about-values li:nth-child(3) img {
+    aspect-ratio: 1;
+  }
+}
+
+/* Narrow screens: smaller pictures, set left and right in turn. */
+@media (max-width: 800px) {
+  html body #main #intro-story .about-values ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  html body #main #intro-story .about-values li {
+    width: 78%;
+  }
+
+  html body #main #intro-story .about-values li:nth-child(2) {
+    width: 66%;
+    justify-self: end;
+  }
+
+  html body #main #intro-story .about-values li:nth-child(3) {
+    width: 72%;
+  }
+
+  html body #main #intro-story .about-values li img {
+    aspect-ratio: 1;
+  }
+
+  html body #main #intro-story .about-values li:nth-child(2) img {
+    aspect-ratio: 4 / 5;
+  }
+
+  html body #main #intro-story .about-values li:nth-child(3) img {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+/* Narrow screens: the name story's picture is wider than tall, so it does not take the whole screen. */
+@media (max-width: 800px) {
+  html body #main #intro-story .about-name .about-photo img {
+    aspect-ratio: 4 / 3;
+  }
+}

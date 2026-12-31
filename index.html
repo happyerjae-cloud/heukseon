@@ -24,9 +24,9 @@
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=black-1" />
-    <link rel="stylesheet" href="css/about.css?v=10" />
-    <link rel="stylesheet" href="css/motion.css?v=52" />
+    <link rel="stylesheet" href="css/style.css?v=card-2" />
+    <link rel="stylesheet" href="css/about.css?v=14" />
+    <link rel="stylesheet" href="css/motion.css?v=60" />
     <style>
       /* Loading screen: the name rises in line by line, leaves the same way, then the dark opens onto the intro */
       html{font-size:0.625em}
@@ -214,7 +214,7 @@
             <img class="about-drift" src="img/web/ourshop_02.jpg" alt="돌아가는 흙 안쪽에 손가락 끝으로 나선 모양의 선을 내는 모습" width="1000" height="1501" loading="lazy" />
           </figure>
           <div class="about-text" data-reveal>
-            <h2 id="name-title">흙으로 그린 선, <br />일상에 남는 온기.</h2>
+            <h2 id="name-title">흙으로 그린 선, <br />일상에 남는 <em class="key">온기</em>.</h2>
             <p>‘흙선’은 흙 위에 남은 손길, 누구도 똑같이 그릴 수 없는 저마다의 선을 뜻합니다.</p>
             <p>같은 흙을 같은 방법으로 빚어도 형태는 저마다 다릅니다.<br />손의 힘과 머무는 시간이 서로 다른 선을 만듭니다.</p>
             <p>그 작은 차이가 각자의 이야기가 되고, 세상에 하나뿐인 기물이 됩니다.</p>
@@ -222,7 +222,7 @@
         </section>
 
         <section class="about-block about-values" aria-labelledby="values-title">
-          <h2 id="values-title" data-reveal>흙선이 소중하게 여기는 것.</h2>
+          <h2 id="values-title" data-reveal>흙선이 <em class="key">소중</em>하게 여기는 것.</h2>
           <ul>
             <li data-reveal>
               <!-- 사진 교체 위치: 비대칭 형태의 도자기 (4:5) -->
@@ -248,7 +248,7 @@
       <section id="classes" class="classes section-shell">
         <div class="class-wrap">
           <div class="class-head">
-            <h2>흙에서 시작되는 <br />나만의 형태.</h2>
+            <h2>흙에서 시작되는 <br />나만의 <em class="key">형태</em>.</h2>
             <p>
               가벼운 체험부터 깊이 있는 창작까지. <br />처음이라면 이 클래스부터 만나보세요.
             </p>
@@ -311,11 +311,17 @@
             </span>
           </a>
         </figure>
-        <p class="work-hint">도자기에 마우스를 올리면 크게 보이고, 누르면 작품 페이지로 이동합니다.</p>
+        <p class="work-hint">마우스를 올리면 돋보기처럼 자세히 살펴볼 수 있고, 누르면 작품 페이지로 이동합니다.</p>
         </div>
         <a class="text-link work-more" href="works.html">작품 더 보기</a>
       </section>
       <section id="visit" class="visit visit-full" aria-label="공방 공간: 큰 창과 긴 나무 작업대, 도자기 선반, 물레가 있는 가상 공간 시안">
+        <!-- 한 줄 도자기 실루엣 (원본: img/heukseon-signature-line-animated.svg). 공방 사진을 덮은 채 선을 그린 뒤 걷힙니다 (js/motion.js). -->
+        <div class="signature-line" aria-hidden="true">
+          <svg viewBox="0 0 440 210">
+            <path pathLength="1" d="M8 180 C50 180 89 189 135 176 C166 168 158 149 150 131 C135 92 176 70 183 48 C189 29 174 18 194 16 C211 14 239 17 238 29 C237 52 212 61 234 88 C254 112 285 133 267 160 C252 185 182 184 170 164 C154 135 203 122 248 144 C290 166 319 183 432 180" />
+          </svg>
+        </div>
         <div class="visit-copy">
           <h2>조금 느린 시간이<br />흐르는 곳.</h2>
           <p>흙을 만지고, 형태를 바라보고, <br />만드는 일에 마음을 두는 공간을 그립니다.</p>
@@ -324,7 +330,7 @@
       </section>
       <section class="faq section-shell" id="faq">
         <div>
-          <h2>처음이라 궁금한 것들.</h2>
+          <h2>처음이라 <em class="key">궁금</em>한 것들.</h2>
         </div>
         <div class="faq-list">
           <details>
@@ -378,8 +384,8 @@
     <script src="js/sentences.js?v=3" defer></script>
     <script src="js/about.js?v=1" defer></script>
     <script src="js/home.js?v=swap-1" defer></script>
-    <script src="js/works.js?v=5" defer></script>
+    <script src="js/works.js?v=7" defer></script>
     <script type="module" src="js/featured.js?v=seat-1"></script>
-    <script src="js/motion.js?v=24" defer></script>
+    <script src="js/motion.js?v=27" defer></script>
   </body>
 </html>

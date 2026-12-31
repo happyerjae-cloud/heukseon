@@ -34,3 +34,37 @@ workDialog.addEventListener('click',e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)workDialog.close();
 });
 workDialog.addEventListener('close',()=>workOpener?.focus({preventScroll:true}));
+
+// Home works: a magnifier for a mouse only. The glass stands beside the pot, clear of its spotlight,
+// and a thin square on the pot marks the part that is shown.
+const study=document.querySelector('.work-display');
+if(study&&matchMedia('(hover: hover) and (min-width: 801px)').matches){
+  const zoom=2.4,photo=study.querySelector(':scope>img');
+  const lens=Object.assign(document.createElement('div'),{className:'work-lens',ariaHidden:'true'});
+  const label=lens.appendChild(document.createElement('span'));
+  const mark=Object.assign(document.createElement('div'),{className:'work-mark',ariaHidden:'true'});
+  study.append(mark,lens);study.classList.add('has-lens');
+  const hide=()=>{lens.classList.remove('is-on');mark.classList.remove('is-on');study.classList.remove('is-looking');};
+  study.addEventListener('pointermove',e=>{
+    const spot=e.target.closest('.spot');
+    if(e.pointerType!=='mouse'||!spot)return hide();
+    const r=photo.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const size=lens.offsetWidth,half=size/2;
+    const at=name=>Number(spot.style.getPropertyValue(name))/100;
+    // the spotlight is as wide as this (js/motion.js); the glass starts where it ends
+    const centre=(at('--x')+at('--w')/2)*r.width,beam=Math.max(at('--w')*1.5,.17)*r.width/2;
+    const right=centre+beam,left=right+size<=r.width+40?right:centre-beam-size;
+    const top=Math.min(Math.max((at('--y')+at('--h')/2)*r.height-half,0),r.height-size);
+    lens.style.left=`${Math.max(left,-40)}px`;
+    lens.style.top=`${top}px`;
+    lens.style.backgroundImage=`url("${photo.currentSrc||photo.src}")`;
+    lens.style.backgroundSize=`${r.width*zoom}px ${r.height*zoom}px`;
+    // the point under the pointer lands in the middle of the glass (clientLeft is its border)
+    lens.style.backgroundPosition=`${half-lens.clientLeft-x*zoom}px ${half-lens.clientTop-y*zoom}px`;
+    const view=size/zoom;
+    Object.assign(mark.style,{left:`${x-view/2}px`,top:`${y-view/2}px`,width:`${view}px`,height:`${view}px`});
+    label.textContent=`${spot.dataset.name} · ${spot.dataset.glaze}`;
+    lens.classList.add('is-on');mark.classList.add('is-on');study.classList.add('is-looking');
+  });
+  study.addEventListener('pointerleave',hide);
+}

@@ -15,7 +15,7 @@
       // a title is measured while still shifted down by its own height
       const shift = heading.classList.contains('title-mask') ? height : heading.classList.contains('rise-far') ? 120 : 0;
       // the large pieces of the visit page wait until they are further up, where the rise can be seen
-      const line = heading.classList.contains('rise-far') ? .8 : .92;
+      const line = heading.classList.contains('rise-far') ? .8 : heading.classList.contains('rise-left') ? .65 : .92;
       if (!height || top - shift > innerHeight * line) return true;
       heading.classList.add('is-shown');
       // once it has arrived, the part gets its own transitions back (card hover and the like)
@@ -132,6 +132,19 @@
       });
     });
     main.querySelector('.about-name h2, .about-start h2')?.style.setProperty('transition-delay', '.15s');
+    // the name story's picture comes in from the left instead, late enough to be seen
+    main.querySelector('.about-name figure')?.classList.add('rise-left');
+  }
+
+  // ---- the studio opens with the signature line: drawn on a plain veil, which then clears ----
+  const signature = main.querySelector('.signature-line');
+  if (signature) {
+    signature.classList.add('is-waiting');
+    new IntersectionObserver((entries, watch) => {
+      if (!entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.bottom < 0)) return;
+      signature.classList.add('is-shown');
+      watch.disconnect();
+    }, { threshold: .6 }).observe(signature);
   }
 
   // ---- works page: each piece comes up from below once the scroll has brought it well into view ----

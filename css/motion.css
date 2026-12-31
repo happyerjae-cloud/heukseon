@@ -800,3 +800,89 @@ html body.home #main #classes .pick-card > h3 {
     text-shadow: 0 0 10px color-mix(in srgb, var(--story-ink) 60%, transparent);
   }
 }
+
+/* The name story's picture slides in from the left. */
+@media (prefers-reduced-motion: no-preference) {
+  html body #main .rise.rise-left {
+    translate: -160px 0;
+  }
+
+  html body #main .rise.rise-left.is-shown {
+    transition: opacity 1.1s ease var(--wait, 0s), translate 1.1s cubic-bezier(.2, .7, .2, 1) var(--wait, 0s);
+    translate: none;
+  }
+}
+
+/* A little more room above the class heading on the home page. */
+html body.home:not(.subpage) #main #classes {
+  padding-top: 104px;
+}
+
+@media (min-width: 801px) {
+  html body.home:not(.subpage) #main #classes {
+    padding-top: 88px;
+  }
+}
+
+/* The studio opens with the one-line pot: drawn on a plain veil over the photograph, which then
+   clears. Without motion (no .is-waiting) there is no veil at all. */
+.signature-line {
+  display: none;
+}
+
+.signature-line.is-waiting {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--edge);
+  background: var(--ivory);
+  pointer-events: none;
+}
+
+.signature-line.is-shown {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 2s ease 3.4s, visibility 0s 5.4s;
+}
+
+.signature-line svg {
+  width: min(720px, 100%);
+  height: auto;
+  overflow: visible;
+}
+
+.signature-line path {
+  fill: none;
+  stroke: #7b8650;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.signature-line.is-shown path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 3.2s cubic-bezier(.4, .1, .4, 1), opacity .3s ease;
+}
+
+@media (max-width: 800px) {
+  .signature-line path {
+    stroke-width: 5;
+  }
+}
+
+/* The room comes through grey, then warms to its own brown. */
+.visit-stage:has(> .signature-line.is-waiting)::before {
+  filter: grayscale(1);
+}
+
+.visit-stage:has(> .signature-line.is-shown)::before {
+  filter: grayscale(0);
+  transition: filter 2.6s ease 4.6s;
+}
