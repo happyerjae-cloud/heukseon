@@ -779,3 +779,24 @@ html body.home.subpage .course-row .course-body > p {
 html body.home #main #classes .pick-card > h3 {
   margin: 12px 0 2px;
 }
+
+/* The intro's scroll hint breathes softly. :not(#_) outweighs the intro rule in index.html, so intro-in is named again here. */
+@media (prefers-reduced-motion: no-preference) {
+  html.revealed .home-hero .scroll-cue:not(#_) {
+    animation:
+      intro-in .9s cubic-bezier(.2, .7, .2, 1) .65s backwards,
+      cue-glow 2.8s ease-in-out 1.6s infinite;
+  }
+}
+
+@keyframes cue-glow {
+  0%, 100% {
+    opacity: .6;
+    text-shadow: 0 0 0 transparent;
+  }
+  50% {
+    opacity: 1;
+    color: var(--story-ink);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--story-ink) 60%, transparent);
+  }
+}
