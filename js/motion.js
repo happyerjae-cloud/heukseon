@@ -79,7 +79,8 @@
     waiting.push(title);
   }
   function depth() {
-    if (!hero) return;
+    // Safari (and every browser on iPhone) scrolls ahead of the script, so a picture moved by scroll shakes there
+    if (!hero || /^Apple/.test(navigator.vendor)) return;
     const box = hero.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight) return;
     // how far the hero has gone past its resting place under the menu (negative while it arrives)

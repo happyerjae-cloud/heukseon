@@ -1,5 +1,5 @@
 import { courses, unitOf, totalFee, capacity } from './courses.js?v=4';
-import { currentUser, reservations, cancel, pay, reschedule, seatsTaken, dayLabel, today } from './store.js?v=4';
+import { currentUser, reservations, cancel, pay, reschedule, seatsTaken, dayLabel, today, hasPassed } from './store.js?v=5';
 
 const user = currentUser();
 if (!user) location.replace('account.html?next=my');
@@ -24,7 +24,7 @@ const lessons = (r) => {
   });
 };
 // over only when the last lesson has gone by; the next lesson is the first one not yet past
-const isPast = (r) => lessons(r).at(-1).date < today();
+const isPast = (r) => hasPassed(lessons(r).at(-1).date, r.time);
 const nextDate = (r) => (lessons(r).find((l) => l.date >= today()) ?? lessons(r).at(-1)).date;
 const shortDay = (date) => new Date(`${date}T00:00`).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
 
@@ -76,6 +76,15 @@ function unfolding(toggle, body) {
 const slots = { '오전 11시': 11, '오후 3시': 15, '오후 7시': 19 };
 const hoursOf = (length) => Number(length.match(/(\d+)시간/)?.[1] || 0) + Number(length.match(/(\d+)분/)?.[1] || 0) / 60;
 
+// full refund until three days before, half on the two days after that, none on the day itself
+function refundNotice(r) {
+  if (!r.paid) return '결제 전이라 환불할 금액이 없습니다.';
+  const fee = Number(courseOf(r).fee.replace(/[^0-9]/g, '')) * (r.people || 1);
+  const days = Math.round((new Date(`${r.date}T00:00`) - new Date(`${today()}T00:00`)) / 864e5);
+  const [back, why] = days >= 3 ? [fee, '전액'] : days >= 1 ? [fee / 2, '절반'] : [0, '당일 취소'];
+  return `환불 예정 금액 ${back.toLocaleString('ko-KR')}원 (${why}, 수업 ${days}일 전)`.replace('수업 0일 전', '환불 불가');
+}
+
 function changeForm(r, cancelButton) {
   const course = courseOf(r);
   const open = Object.keys(slots).filter((time) => slots[time] + hoursOf(course.time) <= 22);
@@ -88,11 +97,19 @@ function changeForm(r, cancelButton) {
     el('label', {}, '시간', time),
     el('button', { type: 'submit', className: 'booking-pay', textContent: '변경 저장' }),
     cancelButton, message);
+  const closePassed = () => {
+    for (const option of time.options) option.disabled = hasPassed(date.value, option.value);
+    if (time.selectedOptions[0]?.disabled) time.value = [...time.options].find((o) => !o.disabled)?.value ?? '';
+    message.textContent = '';
+  };
+  date.addEventListener('change', closePassed);
+  closePassed();
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const own = date.value === r.date && time.value === r.time;
     const left = capacity(course) - seatsTaken(r.course, date.value, time.value) + (own ? r.people || 1 : 0);
-    const problem = own ? '지금 일정과 같습니다.'
+    const problem = !time.value || hasPassed(date.value, time.value) ? '이미 지난 시간으로는 변경할 수 없습니다.'
+      : own ? '지금 일정과 같습니다.'
       : new Date(`${date.value}T00:00`).getDay() === 1 ? '월요일은 휴무입니다. 다른 날짜를 골라 주세요.'
       : reservations().some((o) => o.number !== r.number && o.course === r.course && o.date === date.value && o.time === time.value) ? '같은 일정으로 이미 예약하셨습니다.'
       : left < (r.people || 1) ? '그 시간은 남은 자리가 부족합니다.' : '';
@@ -107,15 +124,25 @@ function card(r) {
   const course = courseOf(r);
   const past = isPast(r);
   // a course that has begun can no longer be cancelled here
-  const started = !past && r.date < today();
+  const started = !past && hasPassed(r.date, r.time);
   const button = el('button', { type: 'button', textContent: '예약 취소' });
   // a second press confirms, so one slip does not remove a reservation
   button.addEventListener('click', () => {
     if (button.dataset.sure) { cancel(r.number); render(); return; }
     button.dataset.sure = '1';
     button.textContent = '취소 확인';
+    const message = button.form.querySelector('.booking-message');
+    message.textContent = `${refundNotice(r)} · ‘취소 확인’을 누르면 취소됩니다.`;
+    // a press anywhere else takes it back; on click, not blur, so the line cannot vanish under a press
+    const back = (e) => {
+      if (e.target === button) return;
+      delete button.dataset.sure;
+      button.textContent = '예약 취소';
+      message.textContent = '';
+      document.removeEventListener('click', back);
+    };
+    document.addEventListener('click', back);
   });
-  button.addEventListener('blur', () => { delete button.dataset.sure; button.textContent = '예약 취소'; });
   let payButton = '';
   if (!past && !r.paid) {
     payButton = el('button', { type: 'button', className: 'booking-pay', textContent: '결제하기' });

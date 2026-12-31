@@ -66,3 +66,7 @@ export const today = () => {
   const now = new Date();
   return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
+
+// whether a class hour is already behind us: an earlier day, or today at or after its start
+const startHour = { '오전 11시': 11, '오후 3시': 15, '오후 7시': 19 };
+export const hasPassed = (date, time) => date < today() || (date === today() && new Date().getHours() >= startHour[time]);

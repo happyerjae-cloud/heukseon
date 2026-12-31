@@ -1,4 +1,4 @@
-import { signUp, logIn, currentUser } from './store.js?v=4';
+import { signUp, logIn, currentUser } from './store.js?v=5';
 
 // Only these two destinations, so the address can never send a visitor somewhere else.
 const next = new URLSearchParams(location.search).get('next') === 'book' ? 'classes.html?resume=1' : 'my.html';

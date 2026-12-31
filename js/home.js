@@ -18,3 +18,11 @@ if(arrival){
  const go=()=>{if(!held)return;arrival.scrollIntoView({behavior:'instant'});syncHeader();};
  addEventListener('load',()=>{go();const timer=setInterval(go,200);setTimeout(()=>{clearInterval(timer);let_go();},2500);});
 }
+// Pictures below the intro are fetched and decoded ahead of time. Left to load as they arrive, they are
+// decoded in the middle of their entrance, which Safari shows as a jolt.
+addEventListener('load',()=>setTimeout(()=>{
+ document.querySelectorAll('#intro-story img, .class-cards img, #works .work-display > img, #works .work-swipe img').forEach(img=>{
+  if(!img.offsetParent)return; // not shown at this width
+  img.loading='eager';img.decode().catch(()=>{});
+ });
+},600));

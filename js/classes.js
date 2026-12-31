@@ -1,5 +1,5 @@
 import { courses, capacity, unitOf, totalFee } from './courses.js?v=4';
-import { currentUser, reservations, reserve, seatsTaken, dayLabel, today } from './store.js?v=4';
+import { currentUser, reservations, reserve, seatsTaken, dayLabel, today, hasPassed } from './store.js?v=5';
 
 const groups = [
   { id: 'experience', title: '체험 클래스' },
@@ -134,14 +134,20 @@ const minutesOf = (length) => Number(length.match(/(\d+)시간/)?.[1] || 0) * 60
 const closedDay = document.querySelector('#booking-day');
 const hours = document.querySelector('#booking-hours');
 function applyHours(c) {
+  const picked = form.elements.date.value;
+  let gone = false; // an hour of today that has already started
   const tooLate = [...form.querySelectorAll('[name="time"]')].filter((slot) => {
-    slot.disabled = startMinute[slot.value] + minutesOf(c.time) > closingMinute;
+    const late = startMinute[slot.value] + minutesOf(c.time) > closingMinute;
+    const passed = Boolean(picked) && hasPassed(picked, slot.value);
+    gone ||= passed;
+    slot.disabled = late || passed;
     if (slot.disabled) slot.checked = false;
-    return slot.disabled;
+    return late;
   });
   hours.textContent = tooLate.length
     ? `22시에 문을 닫아, ${c.time} 수업은 ${tooLate.map((slot) => slot.value).join(', ')}를 고를 수 없습니다.`
     : '운영 시간 10:00~22:00 · 월요일 휴무';
+  if (gone) hours.textContent = '오늘 이미 지난 시간은 고를 수 없습니다. ' + hours.textContent;
   const date = form.elements.date.value;
   const monday = Boolean(date) && new Date(`${date}T00:00`).getDay() === 1;
   closedDay.textContent = monday ? '월요일은 휴무입니다. 다른 날짜를 골라 주세요.' : '';
@@ -236,6 +242,12 @@ form.addEventListener('submit', (e) => {
   }
   if (!wantedSlot.date) {
     result.textContent = '희망 날짜를 골라 주세요.';
+    return;
+  }
+  // the window may have been left open while the hour went by
+  if (!wantedSlot.time || hasPassed(wantedSlot.date, wantedSlot.time)) {
+    fillPeople();
+    result.textContent = '이미 지난 시간은 예약할 수 없습니다. 시간대를 다시 골라 주세요.';
     return;
   }
   if (reservations().some((r) => r.course === wantedSlot.course && r.date === wantedSlot.date && r.time === wantedSlot.time)) {
