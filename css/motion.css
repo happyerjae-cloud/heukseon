@@ -1004,7 +1004,7 @@ html body #main:not(#_) .my-way-body > p:not(.note) {
 
 /* the questions get a short word under the title like the other sections, and the drawing sits lower */
 html body.home #main #faq .faq-intro {
-  margin: 16px 0 0;
+  margin: 4px 0 0;
   font-size: 1.8rem;
   line-height: 1.6;
   color: var(--olive);

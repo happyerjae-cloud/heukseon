@@ -6257,3 +6257,30 @@ html body.home .site-header::before {
   height: 120px;
   background: inherit;
 }
+
+/* iPhone: the page reaches under the clock (viewport-fit=cover), and the header is taller by that strip,
+   so its own colour fills it. Elsewhere the inset is 0 and nothing changes. */
+html:root {
+  --header-h: calc(72px + env(safe-area-inset-top, 0px));
+}
+
+@media (max-width: 800px) {
+  html:root {
+    --header-h: calc(64px + env(safe-area-inset-top, 0px));
+  }
+}
+
+html body.home .site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: max(var(--edge), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--edge), env(safe-area-inset-right, 0px));
+}
+
+/* the intro has no header, so its corner pieces step down below the clock themselves */
+html body.home .home-hero .hero-brand {
+  margin-top: env(safe-area-inset-top, 0px);
+}
+
+html body.home .home-hero .hero-menu {
+  margin-top: env(safe-area-inset-top, 0px);
+}
