@@ -1,5 +1,5 @@
 import { courses, capacity, unitOf, totalFee } from './courses.js?v=4';
-import { currentUser, reservations, reserve, seatsTaken, dayLabel, today } from './store.js?v=3';
+import { currentUser, reservations, reserve, seatsTaken, dayLabel, today } from './store.js?v=4';
 
 const groups = [
   { id: 'experience', title: '체험 클래스' },

@@ -24,9 +24,9 @@
     />
     <link rel="preload" href="font/ChosunCentennial_ttf.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-    <link rel="stylesheet" href="css/style.css?v=coal-2" />
+    <link rel="stylesheet" href="css/style.css?v=visit-1" />
     <link rel="stylesheet" href="css/about.css?v=14" />
-    <link rel="stylesheet" href="css/motion.css?v=64" />
+    <link rel="stylesheet" href="css/motion.css?v=76" />
     <style>
       /* Loading screen: the name rises in line by line, leaves the same way, then the dark opens onto the intro */
       html{font-size:0.625em}
@@ -44,11 +44,11 @@
       /* The intro follows, one piece after another */
       @keyframes intro-in{from{opacity:0;translate:0 18px}}
       @keyframes intro-fade{from{opacity:0}}
-      .revealed .home-hero :is(#stage,.hero-brand,.hero-steps,#story-stage,#story-title,#story-copy,.hero-cta,.scroll-cue,.hero-skip){animation:intro-in .9s cubic-bezier(.2,.7,.2,1) .65s backwards}
+      .revealed .home-hero :is(#stage,.hero-brand,.hero-steps,.hero-menu,#story-stage,#story-title,#story-copy,.hero-cta,.scroll-cue,.hero-skip){animation:intro-in .9s cubic-bezier(.2,.7,.2,1) .65s backwards}
       .revealed .home-hero #stage{animation-name:intro-fade;animation-duration:1.4s}
       .revealed .home-hero :is(#story-stage,#story-title){animation-delay:.9s}
       .revealed .home-hero :is(#story-copy,.hero-cta){animation-delay:1.1s}
-      .revealed .home-hero :is(.hero-brand,.hero-steps){animation-delay:1.3s}
+      .revealed .home-hero :is(.hero-brand,.hero-steps,.hero-menu){animation-delay:1.3s}
       .revealed .home-hero :is(.scroll-cue,.hero-skip){animation-name:intro-fade;animation-delay:1.55s}
       @media (prefers-reduced-motion:reduce){
         #loader,#loader b,#loader span{transition:none!important;translate:none!important}
@@ -133,7 +133,7 @@
           </section>
           <aside id="details">
             <div class="hero-copy">
-              <p class="hero-stage" id="story-stage">성형</p>
+              <p class="hero-stage" id="story-stage" lang="en">SHAPING</p>
               <h1 id="story-title">흙을 치대어
 형태를 빚다.</h1>
               <p class="intro" id="story-copy">흙 속 공기를 빼고 물레 가운데에 올린 뒤,
@@ -191,6 +191,15 @@
             <button type="button" data-stage="3" data-label="4/5 시유" aria-label="시유">시유</button>
             <button type="button" data-stage="4" data-label="5/5 재벌" aria-label="재벌">재벌</button>
           </nav>
+          <details class="hero-menu">
+            <summary aria-label="다른 페이지 메뉴"><span aria-hidden="true"></span></summary>
+            <nav aria-label="다른 페이지">
+              <a href="about.html">흙선 이야기</a>
+              <a href="classes.html">클래스</a>
+              <a href="works.html">작품</a>
+              <a href="visit.html">공간 안내</a>
+            </nav>
+          </details>
           <div class="scroll-cue">스크롤해서 흙을 빚어 보세요</div>
           <a class="hero-skip" href="#intro-story">건너뛰기</a>
           <i id="hero-progress" class="hero-progress" aria-hidden="true"></i>
@@ -313,6 +322,45 @@
         </figure>
         <p class="work-hint">마우스를 올리면 돋보기처럼 자세히 살펴볼 수 있고, 누르면 작품 페이지로 이동합니다.</p>
         </div>
+        <!-- 모바일에서는 단체 사진 대신 옆으로 넘기는 작품 카드 -->
+        <ul class="work-swipe" aria-label="작품. 옆으로 넘겨 보세요">
+          <li>
+            <a href="works.html?work=06">
+              <img src="img/web/object06.jpg" alt="흰 바탕에 푸른 붓 자국이 지나가는 항아리" width="1254" height="1254" loading="lazy" />
+              <strong>청화 항아리</strong>
+              <span>백자유, 청화 붓질 · 물레</span>
+            </a>
+          </li>
+          <li>
+            <a href="works.html?work=08">
+              <img src="img/web/object08.jpg" alt="높은 굽 위에 넓게 펼쳐진 연한 청자 볼" width="1254" height="1254" loading="lazy" />
+              <strong>청자 볼</strong>
+              <span>청자유 · 물레</span>
+            </a>
+          </li>
+          <li>
+            <a href="works.html?work=04">
+              <img src="img/web/object04.jpg" alt="세로 골이 있는 긴 목의 미색 화병" width="1254" height="1254" loading="lazy" />
+              <strong>긴목 화병</strong>
+              <span>유백유 · 물레 후 면깎기</span>
+            </a>
+          </li>
+          <li>
+            <a href="works.html?work=07">
+              <img src="img/web/object07.jpg" alt="거친 갈색 유약이 남은 사발" width="1254" height="1254" loading="lazy" />
+              <strong>갈색 사발</strong>
+              <span>철유 · 물레</span>
+            </a>
+          </li>
+          <li>
+            <a href="works.html?work=05">
+              <img src="img/web/object05.jpg" alt="푸른 유약이 흐르는 비틀린 모양의 작은 잔" width="1254" height="1254" loading="lazy" />
+              <strong>비튼 잔</strong>
+              <span>백유에 옅은 청색 · 손빚기</span>
+            </a>
+          </li>
+        </ul>
+        <div class="work-dots" aria-hidden="true"></div>
         <a class="text-link work-more" href="works.html">작품 더 보기</a>
       </section>
       <section id="visit" class="visit visit-full" aria-label="공방 공간: 큰 창과 긴 나무 작업대, 도자기 선반, 물레가 있는 가상 공간 시안">
@@ -325,6 +373,10 @@
       <section class="faq section-shell" id="faq">
         <div>
           <h2>처음이라 <em class="key">궁금</em>한 것들.</h2>
+          <p class="faq-intro">흙을 처음 만나기 전에<br />자주 묻는 질문을 모았습니다.</p>
+          <svg class="faq-line" viewBox="0 0 440 210" aria-hidden="true">
+            <path pathLength="1" d="M8 180 C50 180 89 189 135 176 C166 168 158 149 150 131 C135 92 176 70 183 48 C189 29 174 18 194 16 C211 14 239 17 238 29 C237 52 212 61 234 88 C254 112 285 133 267 160 C252 185 182 184 170 164 C154 135 203 122 248 144 C290 166 319 183 432 180" />
+          </svg>
         </div>
         <div class="faq-list">
           <details>
@@ -373,13 +425,13 @@
         <span>© HEUKSEON · CONCEPT PROJECT</span>
       </div>
     </footer>
-    <script type="module" src="js/app.js?v=swap-1"></script>
-    <script src="js/menu.js?v=13" defer></script>
+    <script type="module" src="js/app.js?v=en-2"></script>
+    <script src="js/menu.js?v=15" defer></script>
     <script src="js/sentences.js?v=3" defer></script>
     <script src="js/about.js?v=1" defer></script>
     <script src="js/home.js?v=swap-1" defer></script>
-    <script src="js/works.js?v=8" defer></script>
+    <script src="js/works.js?v=9" defer></script>
     <script type="module" src="js/featured.js?v=seat-1"></script>
-    <script src="js/motion.js?v=29" defer></script>
+    <script src="js/motion.js?v=30" defer></script>
   </body>
 </html>

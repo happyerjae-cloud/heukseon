@@ -94,3 +94,25 @@ if(study&&matchMedia('(hover: hover) and (min-width: 801px)').matches){
   });
   study.addEventListener('pointerleave',hide);
 }
+
+// Phones, home page: a dot for each swipe card, the one in view lit.
+const swipe=document.querySelector('.work-swipe');
+if(swipe){
+  const cards=[...swipe.children],dots=document.querySelector('.work-dots');
+  cards.forEach(()=>dots.append(document.createElement('i')));
+  const light=()=>{
+    const step=cards[1].offsetLeft-cards[0].offsetLeft;
+    // the last card cannot reach the left edge, so the end of the row lights the last dot
+    const end=swipe.scrollLeft+swipe.clientWidth>=swipe.scrollWidth-2;
+    const now=end&&swipe.scrollLeft>0?cards.length-1:Math.round(swipe.scrollLeft/(step||1));
+    [...dots.children].forEach((dot,i)=>dot.classList.toggle('is-on',i===now));
+  };
+  swipe.addEventListener('scroll',light,{passive:true});
+  light();
+}
+
+// Works page: a card on the home page asks for one piece (?work=08), so its window opens on arrival.
+const asked=new URLSearchParams(location.search).get('work');
+if(/^\d\d$/.test(asked??'')){
+  document.querySelector(`.work-crop[href$="object${asked}.jpg"]`)?.click();
+}

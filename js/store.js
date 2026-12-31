@@ -52,6 +52,10 @@ export function reserve(course, date, time, people, paid = false) {
 export const pay = (number) => write('heukseon:reservations',
   read('heukseon:reservations', []).map((r) => (r.number === number && r.user === currentUser()?.id ? { ...r, paid: true } : r)));
 
+// moves one of the visitor's own reservations to another day or hour
+export const reschedule = (number, date, time) => write('heukseon:reservations',
+  read('heukseon:reservations', []).map((r) => (r.number === number && r.user === currentUser()?.id ? { ...r, date, time } : r)));
+
 export const cancel = (number) => write('heukseon:reservations',
   read('heukseon:reservations', []).filter((r) => !(r.number === number && r.user === currentUser()?.id)));
 

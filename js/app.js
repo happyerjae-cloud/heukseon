@@ -135,7 +135,7 @@ async function init(){
       if(shownCopy!==copyKey){
         shownCopy=copyKey;const words=done?finishedChapter:chapters[copyKey];
         $('#story-title').textContent=words.title;$('#story-copy').textContent=words.copy;
-        const stage=$('#story-stage');if(stage)stage.textContent=done?'완성':stageButtons[copyKey].textContent.trim();
+        const stage=$('#story-stage');if(stage)stage.textContent=done?'COMPLETE':chapters[copyKey].en.replace(/^\d+ — /,'');
         // the new words arrive one after another: stage name, title, then description
         if(!matchMedia('(prefers-reduced-motion:reduce)').matches)['#story-stage','#story-title','#story-copy'].forEach((id,i)=>{
           const line=$(id);if(!line)return;

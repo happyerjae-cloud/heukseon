@@ -5531,3 +5531,676 @@ html body.home dialog#work-dialog .work-facts dt {
 html body dialog#work-dialog > video.is-tall {
   background: transparent;
 }
+
+/* Home works on phones: one large card at a time, swiped sideways, instead of the group photograph. */
+.work-swipe,
+.work-dots {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  html body.home:not(.subpage) #main #works .work-screen {
+    display: none;
+  }
+
+  html body.home:not(.subpage) #main #works .work-swipe {
+    display: flex;
+    gap: 16px;
+    /* runs to both edges of the screen, the first card lined up with the text */
+    margin: 0 calc(var(--edge) * -1);
+    padding: 0 var(--edge);
+    scroll-padding-inline: var(--edge);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+  }
+
+  html body.home:not(.subpage) #main #works .work-swipe li {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+
+  .work-swipe a {
+    display: block;
+    color: #f2e9da;
+    text-decoration: none;
+  }
+
+  .work-swipe img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .work-swipe strong {
+    display: block;
+    margin-top: 16px;
+    font-size: 2rem;
+  }
+
+  .work-swipe span {
+    display: block;
+    margin-top: 8px;
+    font-size: 1.4rem;
+    color: #b9b1a4;
+  }
+
+  .work-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .work-dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff40;
+  }
+
+  .work-dots i.is-on {
+    background: #f2e9da;
+  }
+}
+
+/* The intro's menu button, at the right of the making stages. */
+.hero-menu {
+  position: absolute;
+  top: 28px;
+  right: var(--edge);
+  z-index: 9;
+  pointer-events: auto;
+}
+
+.hero-menu summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--story-ink);
+}
+
+.hero-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.hero-menu summary span,
+.hero-menu summary span::before,
+.hero-menu summary span::after {
+  display: block;
+  width: 24px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.hero-menu summary span {
+  position: relative;
+}
+
+.hero-menu summary span::before,
+.hero-menu summary span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.hero-menu summary span::before {
+  top: -8px;
+}
+
+.hero-menu summary span::after {
+  top: 8px;
+}
+
+/* open: the three lines become a cross */
+.hero-menu[open] summary span {
+  background: transparent;
+}
+
+.hero-menu[open] summary span::before {
+  top: 0;
+  rotate: 45deg;
+}
+
+.hero-menu[open] summary span::after {
+  top: 0;
+  rotate: -45deg;
+}
+
+.hero-menu nav {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 8px 0;
+  border: 1px solid #ffffff1f;
+  border-radius: var(--radius);
+  background: #2b2b2d;
+}
+
+.hero-menu nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  color: #f2f2f2;
+  font-size: 1.6rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hero-menu nav a:is(:hover, :focus-visible) {
+  background: #ffffff14;
+}
+
+/* the stages move left to make room for the button */
+@media (min-width: 801px) {
+  html .home .home-hero .hero-steps {
+    right: calc(var(--edge) + 60px);
+  }
+}
+
+@media (max-width: 800px) {
+  .hero-menu {
+    top: 19px;
+  }
+}
+
+/* The window for one piece fits the screen without scrolling: its width follows the height that is
+   left once the close button, name and notes (about 210px) are taken off. */
+html body dialog#work-dialog {
+  width: min(680px, calc(100vw - 32px), max(280px, calc(100svh - 190px)));
+  max-height: calc(100svh - 32px);
+  padding: 16px 32px 32px;
+}
+
+html body dialog#work-dialog .dialog-header {
+  margin-bottom: 8px;
+}
+
+/* a wide film is low, so its window can stay broad */
+html body dialog#work-dialog:has(> video:not(.is-tall):not([hidden])) {
+  width: min(680px, calc(100vw - 32px), max(280px, calc((100svh - 240px) * 16 / 9)));
+}
+
+@media (max-width: 800px) {
+  html body dialog#work-dialog {
+    padding: 8px 20px 24px;
+  }
+}
+
+/* the close button keeps clear of the top edge */
+html body dialog#work-dialog .dialog-header {
+  top: 0;
+  margin-top: 0;
+  padding-block: 4px;
+}
+
+/* A piece without a film: its photograph draws slowly closer and back again. The clip shrinks as the
+   picture grows (1 - 1/1.12, halved), so it stays inside its own frame. */
+@media (prefers-reduced-motion: no-preference) {
+  html body dialog#work-dialog[open] > img {
+    animation: work-closer 7s ease-in-out .3s infinite alternate;
+  }
+}
+
+@keyframes work-closer {
+  from { transform: scale(1); clip-path: inset(0 round var(--radius)); }
+  to { transform: scale(1.12); clip-path: inset(5.357% round var(--radius)); }
+}
+
+/* Intro: the small English line over the title is an ornament: spaced out, a little above it. */
+html body.home .home-hero .hero-copy p#story-stage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: .24em;
+}
+
+/* PC: the making stages are the same short bars as on a phone, under the words at the left. */
+@media (min-width: 801px) {
+  html .home .home-hero .hero-steps {
+    left: var(--edge);
+    right: auto;
+    top: auto;
+    bottom: 24px;
+    display: grid;
+    grid-template-columns: repeat(5, 40px);
+    column-gap: 6px;
+  }
+
+  html .home .home-hero .hero-steps button {
+    position: static;
+    display: block;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    font-size: 0;
+    background: linear-gradient(color-mix(in srgb, var(--story-ink) 22%, transparent) 0 0) center bottom 10px / 100% 2px no-repeat;
+  }
+
+  html .home .home-hero .hero-steps button[data-done] {
+    background-image: linear-gradient(color-mix(in srgb, var(--story-ink) 55%, transparent) 0 0);
+  }
+
+  html .home .home-hero .hero-steps button[aria-current=step] {
+    background-image: linear-gradient(var(--story-ink) 0 0);
+  }
+
+  html .home .home-hero .hero-steps button[aria-current=step]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 1.4rem;
+    line-height: 2rem;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+/* low windows: the words move up so the button clears the stage bars */
+@media (min-width: 801px) and (max-height: 720px) {
+  html .home .home-hero .hero-copy {
+    translate: 0 -48px;
+  }
+}
+
+/* My reservations: a larger picture on a taller card, with two short buttons at the lower right. */
+html body .account .booking-item {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 24px;
+}
+
+html body .account .booking-item img {
+  width: 200px;
+  height: 200px;
+}
+
+html body .account .booking-item > div:not(.booking-buttons) {
+  align-self: center;
+}
+
+html body .account .booking-item > div:not(.booking-buttons) p {
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+html body .account .booking-item .booking-buttons {
+  align-self: end;
+  flex-direction: row;
+  gap: 8px;
+}
+
+html body .account .booking-item .booking-buttons button {
+  width: auto;
+  min-height: 40px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  html body .account .booking-item {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  html body .account .booking-item img {
+    width: 112px;
+    height: 112px;
+  }
+
+  html body .account .booking-item .booking-buttons {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  html body.home .account .booking-item h2 {
+    font-size: 1.8rem;
+  }
+}
+
+/* the reservation number never breaks at its hyphen */
+.booking-number {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* My reservations: the class name leads, and the day and hour stand out under it. */
+html body.home .account .booking-item h2 {
+  margin: 8px 0 12px;
+  font-size: 2.8rem;
+  font-weight: 700;
+}
+
+html body .account .booking-item > div:not(.booking-buttons) .booking-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 1.6rem;
+  color: var(--ink);
+}
+
+.booking-when strong {
+  padding: 4px 12px;
+  border-radius: var(--radius);
+  background: #7b865024;
+  font-size: 1.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  html body.home .account .booking-item h2 {
+    margin: 4px 0 8px;
+    font-size: 2.2rem;
+  }
+
+  html body .account .booking-item > div:not(.booking-buttons) .booking-when {
+    gap: 6px;
+    font-size: 1.4rem;
+  }
+
+  .booking-when strong {
+    padding: 2px 8px;
+    font-size: 1.6rem;
+  }
+}
+
+/* very narrow phones: the picture sits above the words so nothing is squeezed out of the card */
+@media (max-width: 360px) {
+  html body .account .booking-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Sub pages: the first title (on the space page, the picture above it) starts at one height. */
+html body.home.subpage main#main:not(#_) > :is(#classes, #works, #visit, .account:has(.my-wrap)):first-child {
+  padding-top: calc(var(--header-h) + 64px);
+}
+
+html body.home.subpage main#main:not(#_) :is(#classes .class-head, #works .section-heading) h2 {
+  margin-top: 0;
+  line-height: 1.35;
+}
+
+@media (max-width: 800px) {
+  html body.home.subpage main#main:not(#_) > :is(#classes, #works, #visit, .account:has(.my-wrap)):first-child {
+    padding-top: calc(var(--header-h) + 48px);
+  }
+}
+
+/* My reservations carries a title like the other sub pages. */
+html body.home.subpage main#main:not(#_) .account .my-wrap h1.my-title {
+  margin: 0;
+  font-family: "Chosun Centennial", "Noto Serif KR", serif;
+  font-size: 4.8rem;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+  color: var(--charcoal);
+}
+
+html body.home.subpage main#main:not(#_) .account #my-name {
+  margin: 4px 0 24px;
+  font-size: 1.8rem;
+  line-height: 1.8;
+  color: var(--olive);
+  word-break: keep-all;
+}
+
+@media (max-width: 800px) {
+  html body.home.subpage main#main:not(#_) .account .my-wrap h1.my-title {
+    font-size: 3.2rem;
+  }
+
+  html body.home.subpage main#main:not(#_) .account #my-name {
+    font-size: 1.6rem;
+  }
+}
+
+/* Regular classes: the next lesson is always on show; the rest of the timetable unfolds right under it. */
+.booking-plan {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 32px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.booking-plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 48px;
+  padding-inline: 8px;
+  font-size: 1.6rem;
+}
+
+html body .account .booking-item .booking-plan button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #5a6436;
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.booking-plan ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.booking-plan li {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 1.4rem;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.booking-plan li strong {
+  margin-right: 8px;
+}
+
+.booking-plan li em {
+  font-style: normal;
+  color: var(--olive);
+}
+
+.booking-plan li.is-done {
+  opacity: .55;
+}
+
+.booking-plan li.is-next {
+  border-top: 0;
+  border-radius: var(--radius);
+  background: #7b865024;
+}
+
+.booking-plan li.is-next em {
+  font-weight: 700;
+  color: var(--deep);
+}
+
+.booking-more {
+  overflow: hidden;
+}
+
+.booking-more[hidden] {
+  display: none;
+}
+
+html body .account .booking-item .booking-plan p {
+  margin: 12px 8px 0;
+  font-size: 1.4rem;
+  color: var(--olive);
+}
+
+/* wide screens: the heading stands on the left, the lessons in their own column beside it */
+@media (min-width: 1024px) {
+  .booking-plan {
+    grid-template-columns: auto minmax(0, 720px);
+  }
+}
+
+@media (max-width: 800px) {
+  .booking-plan li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .booking-plan li span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Changing a booking: day and hour in one row under the card. */
+.booking-change {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.booking-change[hidden] {
+  display: none;
+}
+
+.booking-change label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 1.4rem;
+}
+
+.booking-change :is(input, select) {
+  min-height: 44px;
+  min-width: 180px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.6rem;
+}
+
+html body .account .booking-item .booking-change button {
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+html body .account .booking-item .booking-change .booking-pay {
+  border-color: var(--deep);
+  background: var(--deep);
+  color: #fff;
+}
+
+html body .account .booking-item .booking-change .booking-message {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: 1.4rem;
+  color: #a4472b;
+}
+
+.booking-message:empty {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .booking-change label {
+    flex: 1 1 140px;
+  }
+
+  .booking-change :is(input, select) {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Booking cards are light grey, and a paid one shows its day and hour without tinted boxes. */
+html body .account .my-wrap .booking-item {
+  background: #f3f3f3;
+  border-color: #e4e4e4;
+}
+
+html body .account .my-wrap .booking-item.is-paid .booking-when strong {
+  padding-inline: 0;
+  background: none;
+}
+
+html body .account .booking-item .booking-plan .booking-plan-head button {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+
+html body .account .booking-item .booking-more p {
+  margin-block: 16px 8px;
+}
+
+/* lesson rows keep their words clear of the tinted edge */
+.booking-plan li {
+  padding: 12px 20px;
+}
+
+html body .account .booking-item .booking-more p {
+  margin-inline: 20px;
+}
+
+@media (max-width: 800px) {
+  .booking-plan li {
+    padding-inline: 16px;
+  }
+
+  html body .account .booking-item .booking-more p {
+    margin-inline: 16px;
+  }
+}
+
+/* the visit title is the same size as the titles of the other sub pages */
+html body.home.subpage.visit-page main#main:not(#_) #visit .section-heading h2 {
+  font-size: 4.8rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 800px) {
+  html body.home.subpage.visit-page main#main:not(#_) #visit .section-heading h2 {
+    font-size: 3.2rem;
+  }
+}

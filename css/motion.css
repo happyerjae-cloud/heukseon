@@ -893,18 +893,171 @@ html body.home:not(.subpage) #main #visit.visit-full.is-pinned:is([data-hour="1"
   }
 }
 
-/* the window now comes behind the words: a soft shade on the left keeps them readable */
+
+/* The small one-line pot under the questions title. Without motion it is simply there. */
+.faq-line {
+  display: block;
+  width: 200px;
+  height: auto;
+  margin-top: 24px;
+  overflow: visible;
+}
+
+.faq-line path {
+  fill: none;
+  stroke: #7b8650;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.faq-line.is-waiting path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.faq-line.is-shown path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 3s cubic-bezier(.4, .1, .4, 1) .3s, opacity .2s ease .3s;
+}
+
+@media (max-width: 800px) {
+  .faq-line {
+    width: 140px;
+    margin-top: 16px;
+  }
+
+  .faq-line path {
+    stroke-width: 6;
+  }
+}
+
+/* the drawn line spans about 80% of the title above it, at any title size */
+#faq > div:first-child {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.faq-line {
+  width: 83%;
+}
+
+.faq-line path {
+  stroke-width: 3.2;
+}
+
+@media (max-width: 800px) {
+  .faq-line {
+    width: 83%;
+  }
+
+  .faq-line path {
+    stroke-width: 4.2;
+  }
+}
+
+/* more air between the title and the drawing */
+.faq-line {
+  margin-top: 72px;
+}
+
+@media (max-width: 800px) {
+  .faq-line {
+    margin-top: 40px;
+  }
+}
+
+
+/* a black shade from the left edge, thinning out gently so that it has no visible border;
+   the words over it stay light at every hour */
 @media (min-width: 801px) {
   .studio-hours::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(30, 24, 20, .55), rgba(30, 24, 20, .3) 26%, transparent 46%);
-    transition: opacity 1.5s ease;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .68) 0%, rgba(0, 0, 0, .56) 14%, rgba(0, 0, 0, .4) 28%, rgba(0, 0, 0, .22) 42%, rgba(0, 0, 0, .08) 55%, transparent 68%);
   }
 
-  /* noon has dark words, so its shade is a pale one */
-  #visit[data-hour="2"] .studio-hours::after {
-    background: linear-gradient(90deg, rgba(225, 211, 195, .85), rgba(225, 211, 195, .6) 26%, transparent 46%);
+  html body.home:not(.subpage) #main #visit.visit-full.is-pinned[data-hour] :is(h2, p, p.note, .visit-way) {
+    color: #f7f1e8;
+  }
+}
+
+/* Accordions: the words stand a little inside the ends of their lines (questions, the way to the
+   studio, and the weeks of a curriculum). */
+html body #main:not(#_) :is(.faq-list, .my-way) summary,
+html body #detail-dialog:not(#_) .week button {
+  padding-inline: 16px;
+}
+
+html body #main:not(#_) .faq-list details > p,
+html body #main:not(#_) .my-way-body,
+html body #detail-dialog:not(#_) .week-body {
+  padding-inline: 16px;
+}
+
+html body #main:not(#_) .my-way-body > p:not(.note) {
+  padding-right: 0;
+}
+
+/* the questions get a short word under the title like the other sections, and the drawing sits lower */
+html body.home #main #faq .faq-intro {
+  margin: 16px 0 0;
+  font-size: 1.8rem;
+  line-height: 1.6;
+  color: var(--olive);
+  word-break: keep-all;
+}
+
+html body.home #main #faq .faq-line {
+  margin-top: 128px;
+}
+
+@media (max-width: 800px) {
+  html body.home #main #faq .faq-intro {
+    font-size: 1.6rem;
+  }
+
+  html body.home #main #faq .faq-line {
+    margin-top: 56px;
+  }
+}
+
+/* phones: the studio's words start at the left, in line with the other sections */
+@media (max-width: 800px) {
+  html body.home:not(.subpage) #main #visit.visit-full.is-pinned .visit-stage {
+    justify-content: flex-start;
+    padding-inline: var(--edge);
+  }
+
+  html body.home:not(.subpage) #main #visit.visit-full.is-pinned .visit-copy {
+    width: auto;
+    margin: 0;
+    text-align: left;
+  }
+
+  html body.home:not(.subpage) #main #visit.visit-full.is-pinned .visit-copy > * {
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
+/* phones: one dark wall colour above the picture at every hour, with light words on it */
+@media (max-width: 800px) {
+  html body.home:not(.subpage) #main #visit.visit-full.is-pinned[data-hour] .visit-stage {
+    background: #1c1917;
+  }
+
+  html body.home:not(.subpage) #main #visit.visit-full.is-pinned[data-hour] :is(h2, p, p.note, .visit-way) {
+    color: #f7f1e8;
+  }
+}
+
+/* a past reservation rises already faded, instead of arriving solid and dimming afterwards */
+@media (prefers-reduced-motion: no-preference) {
+  html body #main .booking-item.is-past.rise.is-shown {
+    opacity: .65;
   }
 }

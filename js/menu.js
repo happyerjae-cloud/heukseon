@@ -4,7 +4,18 @@ function closeMenu(){toggle.setAttribute('aria-expanded','false');toggle.setAttr
 toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');menu.hidden=!open;});
 // account links follow whether someone is logged in (the key is the one js/store.js writes)
 const loggedIn=(()=>{try{return Boolean(JSON.parse(localStorage.getItem('heukseon:user')));}catch{return false;}})();
-document.querySelectorAll('.desktop-nav,.mobile-menu').forEach(nav=>{
+document.querySelectorAll('.desktop-nav,.mobile-menu,.hero-menu nav').forEach(nav=>{
+  // home opens just past the intro, so it is not sat through again
+  const home=Object.assign(document.createElement('a'),{href:'index.html#intro-story',textContent:'홈'});
+  nav.prepend(home);
+  home.addEventListener('click',e=>{
+    const next=document.querySelector('#intro-story');
+    if(!next)return; // on another page the link simply goes there (js/home.js finishes the arrival)
+    e.preventDefault();
+    next.scrollIntoView({behavior:'instant'});
+    const heroMenu=home.closest('.hero-menu');
+    if(heroMenu)heroMenu.open=false;
+  });
   const link=(href,text)=>{const a=Object.assign(document.createElement('a'),{href,textContent:text});if(location.pathname.endsWith('/'+href))a.setAttribute('aria-current','page');nav.append(a);return a;};
   link('my.html','내 예약');
   if(loggedIn)link('account.html','로그아웃').addEventListener('click',e=>{e.preventDefault();localStorage.removeItem('heukseon:user');location.reload();});
@@ -80,3 +91,10 @@ addEventListener('click',e=>{
   button.animate([{scale:1},{scale:1.08,offset:.4},{scale:.94,offset:.75},{scale:1}],{duration:200,easing:'ease-out',id:'press'})
     .finished.then(()=>{released.add(button);button.click();released.delete(button);},()=>{});
 },true);
+
+// The intro has its own menu button (the header is hidden there): a tap elsewhere or Escape shuts it.
+const heroMenu=document.querySelector('.hero-menu');
+if(heroMenu){
+  addEventListener('click',e=>{if(!heroMenu.contains(e.target))heroMenu.open=false;});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&heroMenu.open){heroMenu.open=false;heroMenu.querySelector('summary').focus();}});
+}

@@ -164,6 +164,17 @@
     }, { threshold: .3 }).observe(studio);
   }
 
+  // ---- the small one-line pot under the questions title draws itself once it is in view ----
+  const doodle = main.querySelector('.faq-line');
+  if (doodle) {
+    doodle.classList.add('is-waiting');
+    new IntersectionObserver((entries, watch) => {
+      if (!entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.bottom < 0)) return;
+      doodle.classList.add('is-shown');
+      watch.disconnect();
+    }, { threshold: .8 }).observe(doodle);
+  }
+
   // ---- works page: each piece comes up from below once the scroll has brought it well into view ----
   const pieces = main.querySelectorAll('.work-gallery > .work-crop');
   if (pieces.length) {
